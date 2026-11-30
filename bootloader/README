@@ -15,11 +15,12 @@ lk3rd / uniLoader:
 
 DIRECTORY CONTENTS:
 - This README: Bootchain overview
+- lk3rd/: complete lk3rd bootloader source (imported from exynos990-mainline/lk3rd)
 - Reference: tools/build-image.sh (packs boot image for lk3rd)
 - Reference: tools/flash-z3s-style.sh (Heimdall flash script)
-- dts/exynos990-x1slte.dts: Device tree source for x1slte
+- dts/exynos990-x1slte.dts: fallback Device Tree source for x1slte
 - config/linux990-x1slte.config: Kernel config fragment
-- kernel/linux990/arch/arm64/boot/dts/exynos/exynos990-x1slte.dtb: Compiled DTB
+- kernel/linux990/arch/arm64/boot/dts/exynos/exynos990-x1slte.dtb: compiled DTB (after build)
 
 FLASHING VIA HEIMDALL:
 1. Build boot image: ./tools/build-image.sh <Image> <dtb> <ramdisk> <boot.img>
@@ -39,7 +40,7 @@ REFERENCE PORTS:
 NEXT STEPS (when device available):
 1. Run tools/survey.sh on device (adb, root)
 2. Revise dts/exynos990-x1slte.dts under new addresses
-3. ./kernel/build.sh - compile Image + dtbs + modules
+3. ./kernel/build.sh - compile Image + dtbs (MODULES=1 for modules)
 4. ./tools/build-image.sh - pack boot.img
 5. ./tools/flash-z3s-style.sh - flash via Heimdall
 6. pmbootstrap init -> select samsung-x1slte -> pmbootstrap install
@@ -48,5 +49,5 @@ NEXT STEPS (when device available):
 FOR DEVELOPERS:
 - Cross-compile: aarch64-linux-gnu-gcc
 - Build host: x86_64 Linux
-- Kernel: exynos990-mainline (6.14-rc2 base)
+- Kernel: stable v7.3.6 (kernel.org, override with KERNEL_REF)
 - Device: Samsung Galaxy S20 4G (SM-G980F, x1slte)
