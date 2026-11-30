@@ -13,16 +13,6 @@
 > Это репозиторий **стабильной ветки** (Linux **v7.3.6** из `kernel.org`).
 > Первый вариант порта на базе форка `exynos990-mainline/linux` (6.14-rc2)
 > сохранён отдельно: [s20-g980f-linuxbuild](https://github.com/Rettube/s20-g980f-linuxbuild).
-
----
-
-## Статус
-
-| Этап | Состояние |
-|------|-----------|
-| Device Tree (8 ГБ RAM, simplefb, keys, SoC) | ✅ в upstream, компилируется |
-| Ядро `Image` (arm64, 4K pages) | 🟡 собирается из stable v7.3.6 |
-| Boot-образ (mkbootimg v2 для lk3rd) | ✅ упаковывается |
 | Загрузочная цепочка (S-Boot → S-LK → lk3rd) | 🟡 подготовлена, ждёт устройства |
 | Дисплей / тач / UFS / Wi-Fi | ⏳ после получения дампов с устройства |
 

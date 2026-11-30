@@ -16,22 +16,6 @@ Port of mainline Linux and Nura (a postmarketOS-like distribution) to the
 
 ---
 
-## Status
-
-| Stage | State |
-|-------|-------|
-| Device Tree (8 GB RAM, simplefb, keys, SoC) | ✅ upstream, compiles |
-| Kernel `Image` (arm64, 4K pages) | 🟡 building from stable v7.3.6 |
-| Boot image (mkbootimg v2 for lk3rd) | ✅ packs successfully |
-| Boot chain (S-Boot → S-LK → lk3rd) | 🟡 prepared, waiting for device |
-| Display / touch / UFS / Wi-Fi | ⏳ after hardware dumps |
-
-**Key change vs. the first branch:** stable v7.3.6 already ships the full
-`exynos990.dtsi`, `exynos990-x1s-common.dtsi` and `exynos990-x1slte.dts`
-(8 GB memory map), so the kernel builds from clean upstream without a vendor fork.
-
----
-
 ## Quick start (kernel build)
 
 ```bash
