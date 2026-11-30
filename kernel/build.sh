@@ -20,12 +20,13 @@ ARCH="arm64"
 DTS_DIR="arch/arm64/boot/dts/exynos"
 
 echo "==> [1/6] Preparing kernel base ($KERNEL_REF)..."
-mkdir -p "$(dirname "$KERNEL_DIR")"
+# If the kernel tree already exists (e.g. copied from the first port), just use it.
+# Otherwise, clone from the specified stable branch.
 if [ ! -f "$KERNEL_DIR/Makefile" ]; then
     rm -rf "$KERNEL_DIR"
     git clone --depth=1 --branch "$KERNEL_REF" "$KERNEL_REPO" "$KERNEL_DIR"
 else
-    echo "    $KERNEL_DIR already present."
+    echo "    $KERNEL_DIR already present — using existing kernel tree."
 fi
 
 cd "$KERNEL_DIR"
