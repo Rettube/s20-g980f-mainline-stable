@@ -1,6 +1,3 @@
-# Kernel source is cloned at build time by kernel/build.sh (NOT tracked)
-kernel/linux990/
-
 # Kernel build output
 *.o
 *.ko
@@ -11,6 +8,9 @@ modules.order
 .config
 .config.old
 /out/
+
+# Kernel source is tracked in git (cloned from stable v7.3.6)
+kernel/linux990/
 
 # Build artifacts / images
 *.img
