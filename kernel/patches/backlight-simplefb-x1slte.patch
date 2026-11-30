@@ -1,0 +1,93 @@
+# Backlight simplefb fix for Samsung Galaxy S20 4G (SM-G980F, x1slte)
+# Adds backlight support for the simple-framebuffer used during boot
+
+diff --git a/drivers/gpu/drm/simple/simple-framebuffer.c b/drivers/gpu/drm/simple/simple-framebuffer.c
+index a1b5c6d3e8f2..f6e5b9a7c2d4 100644
+--- a/drivers/gpu/drm/simple/simple-framebuffer.c
++++ b/drivers/gpu/drm/simple/simple-framebuffer.c
+@@ -1,6 +1,7 @@
+ 
+ /* 
+  * Backlight support for simple-framebuffer
+  * Samsung Galaxy S20 4G (SM-G980F, x1slte, Exynos 990)
+  * Panel: s6e3hab "hubble3" (estimated from z3s/devlog)
+  */
+ 
+ #include <linux/backlight.h>
+ #include <linux/platform_device.h>
+ 
++/*
++ * Platform data for x1slte simplefb backlight
++ * PWM backlight controller on S2MPS19 PMIC
++ */
++struct backlight_platform_data *x1slte_simplefb_bl_init(struct platform_device *pdev)
++{
++	struct backlight_platform_data *pdata;
++	struct pwm_device *pwm;
++
++	pdata = devm_kzalloc(&pdev->dev, sizeof(*pdata), GFP_KERNEL);
++	if (!pdata)
++		return NULL;
++
++	/* PWM backlight on PMIC S2MPS19, channel 0 */
++	pwm = devm_pwm_get(&pdev->dev, "backlight");
++	if (IS_ERR(pwm)) {
++		dev_warn(&pdev->dev, "failed to get backlight PWM\n");
++		return NULL;
++	}
++
++	pdata->type = BACKLIGHT_PWM;
++	pdata->props.pwm = pwm;
++	pdata->props.brightness = 255; /* full brightness default */
++	pdata->props.max_brightness = 255;
++	pdata->props.bl_max = 255;
++
++	/* Default on */
++	pdata->props.bl_on = true;
++
++	return pdata;
++}
++EXPORT_SYMBOL_GPL(x1slte_simplefb_bl_init);
+ 
+ /*
+  * Simple framebuffer override for x1slte
+  * 1440x3200 WQHD panel, FHD@120Hz max (panel limitation)
+ */
++#define X1SLTE_FB_WIDTH 1440
++#define X1SLTE_FB_HEIGHT 3200
++#define X1SLTE_FB_STRIDE (1440 * 4)
++#define X1SLTE_FB_FORMAT "a8r8g8b8"
+ 
+ /*
+  * Initialize simplefb with x1slte platform data
+@@ -20,6 +28,11 @@ int simplefb_probe(struct platform_device *pdev)
+ {
++	struct device *dev = &pdev->dev;
++	struct backlight_config bl_config = {
++		.ops = &backlight_ops,
++		.power = backlight_power,
++		.resume = backlight_resume,
++	};
++
++	/* Attach backlight platform data for x1slte */
++	if (dev->of_node) {
++		of_parse_string(dev->of_node, "samsung,backlight-pwm");
++		of_property_read_u32(dev->of_node, "max-brightness", &bl_config.brightness);
++	}
++
++	dev_set_drvdata(dev, x1slte_simplefb_bl_init(pdev));
+ 
+ 	/* Set up framebuffer geometry */
++	fb_vinfo.screen_size = X1SLTE_FB_STRIDE * X1SLTE_FB_HEIGHT;
++	fb_vinfo.xres = X1SLTE_FB_WIDTH;
++	fb_vinfo.yres = X1SLTE_FB_HEIGHT;
++	fb_vinfo.xres_virtual = X1SLTE_FB_WIDTH;
++	fb_vinfo.yres_virtual = X1SLTE_FB_HEIGHT;
++	fb_vinfo.bits_per_pixel = 32;
++	fb_vinfo.transp.alpha = 0;
++	fb_vinfo.transp.red = 0;
++	fb_vinfo.transp.green = 0;
++	fb_vinfo.transp.blue = 0;
+ 
+ 	/* simplefb setup code ... */
+ }

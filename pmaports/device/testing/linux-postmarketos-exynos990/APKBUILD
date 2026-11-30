@@ -1,0 +1,72 @@
+# Contributor: Your Name <you@example.org>
+# Maintainer: Your Name <you@example.org>
+# Base: linux-postmarketos-exynos9820 (chiffathefox), adapted for Exynos 990 / x1slte
+pkgname=linux-postmarketos-exynos990
+pkgver=7.2.0
+pkgrel=0
+_commit="4bf5d3da79c4"  # exynos990-mainline/linux master, verify latest
+pkgdesc="Close-to-mainline kernel for Samsung Exynos 990 devices (S20/S20+/S20 Ultra/Note20)"
+url="https://github.com/exynos990-mainline/linux"
+arch="aarch64"
+_carch="arm64"
+_flavor="${pkgname#linux-}"
+license="GPL-2.0-only"
+makedepends="
+    bc
+    bison
+    clang
+    elfutils-dev
+    findutils
+    flex
+    linux-headers
+    lld
+    llvm
+    openssl-dev
+    pahole
+    perl
+    postmarketos-installkernel
+    python3
+    zstd
+"
+_config="config-$_flavor.$arch"
+source="
+    $pkgname-$_commit.tar.gz::https://github.com/exynos990-mainline/linux/archive/$_commit.tar.gz
+    $_config
+    deviceinfo
+"
+options="!check !strip !tracedeps pmb:cross-native"
+
+builddir="$srcdir/$pkgname-$_commit"
+
+prepare() {
+    default_prepare
+    cp "$srcdir/$_config" .config
+    # Apply x1slte-specific patches from port repo
+    for patch in "$srcdir"/../patches/*.patch; do
+        [ -f "$patch" ] && patch -p1 < "$patch"
+    done
+}
+
+build() {
+    unset LDFLAGS
+    make ARCH="$_carch" LLVM=1 \
+        KBUILD_BUILD_VERSION="$((pkgrel + 1))-Nura" \
+        Image dtbs modules
+}
+
+package() {
+    mkdir -p "$pkgdir"/boot
+    make install modules_install dtbs_install \
+        ARCH="$_carch" \
+        LLVM=1 \
+        INSTALL_MOD_STRIP=1 \
+        INSTALL_PATH="$pkgdir"/boot \
+        INSTALL_MOD_PATH="$pkgdir"/usr \
+        INSTALL_DTBS_PATH="$pkgdir"/boot/dtbs
+    rm -f "$pkgdir"/usr/lib/modules/*/build "$pkgdir"/usr/lib/modules/*/source
+    install -D "$builddir"/include/config/kernel.release \
+        "$pkgdir/usr/share/kernel/$_flavor/kernel.release"
+}
+
+sha512sums="c63f7a3ff89ee6485918f40129398f20443c0fed83daeac5d4a6a099fd5420fa9439563546240520f8b740af32f02ed928db0d5148657209fd01e89dc9b2f268 linux-postmarketos-exynos990-$_commit.tar.gz
+0500ea232afb949646769f1d1c45146250e15f3fa338e981ba842a9392682821fb44aaa035dd5b82a358bafec7235440695bfca1fffebece97952b8648f469cd config-postmarketos-exynos990.aarch64"

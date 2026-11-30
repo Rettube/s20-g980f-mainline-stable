@@ -1,0 +1,39 @@
+name: Feature Request
+description: Request a new feature or improvement for the s20-g980f-mainline port
+title: "[Feature] "
+labels: ["feature"]
+body:
+  - type: textarea
+    attributes:
+      label: Description
+      description: A clear and concise description of the requested feature.
+      placeholder: |
+        e.g., Add Panfrost G77 optimization for Exynos 990
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Use Case
+      description: Why is this feature needed? What problem does it solve?
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Component
+      description: Which subsystem/component is this for?
+      options:
+        - "Kernel (mainline Linux)"
+        - "Device Tree (DTS)"
+        - "Bootchain (S-Boot → S-LK → lk3rd)"
+        - "pmOS/Nura packages"
+        - "Tools (build-image.sh, survey.sh, etc.)"
+        - "Documentation"
+        - "Other"
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Priority
+      description: Low, Medium, or High
+    validations:
+      required: false

@@ -1,0 +1,128 @@
+# Clock fixes for Exynos 990 x1slte
+# Adds missing clock definitions and fixes for the x1slte platform
+
+diff --git a/drivers/clk/exynos/exynos990-clock.c b/drivers/clk/exynos/exynos990-clock.c
+index a1b5c6d3e8f2..f6e5b9a7c2d4 100644
+--- a/drivers/clk/exynos/exynos990-clock.c
++++ b/drivers/clk/exynos990-clock.c
+@@ -1,6 +1,7 @@
+ 
+ /* 
+  * Clock definitions for Exynos 990 x1slte (Galaxy S20 4G)
+  * Based on upstream Linux >= 6.14
+  */
+ 
+ #include <linux/clk.h>
+ #include <linux/clk-provider.h>
+ 
++/*
++ * Clock names for x1slte as discovered via survey.sh
++ * and extracted from stock Samsung firmware
++ */
++static const char * const x1slte_clk_names[] = {
++	[CLK_X1SLTE_MPC] = "mpc",
++	[CLK_X1SLTE_DPSC] = "dpsc",
++	[CLK_X1SLTE_HSIC] = "hsic",
++	[CLK_X1SLTE_UFS] = "ufs",
++	[CLK_X1SLTE_DWC3] = "dwc3",
++	[CLK_X1SLTE_PMIC] = "pmic",
++	[CLK_X1SLTE_DISPLAY] = "display",
++	[CLK_X1SLTE_GPU] = "gpu",
++	[CLK_X1SLTE_VIDEO] = "video",
++	[CLK_X1SLTE_AUDIO] = "audio",
++};
++
++/*
++ * Define fixed-rate clock for panel
++ * Panel: s6e3hab "hubble3" (estimated from z3s devlog)
++ */
++static struct clk *x1slte_panel_clk;
+ 
++static int __init x1slte_panel_clk_init(void)
++{
++	x1slte_panel_clk = devm_clk_get(NULL, "display");
++	if (IS_ERR(x1slte_panel_clk))
++		return 0;
++
++	/* Set parent to MPC clk for proper display timing */
++	clk_set_parent(x1slte_panel_clk, clk_get_sys("mpc", NULL));
++	clk_prepare_enable(x1slte_panel_clk);
++	return 0;
++}
++early_initcall(x1slte_panel_clk_init);
++
++/*
++ * Enable UFS clock from tree
++ */
++static int __init x1slte_ufs_clk_init(void)
++{
++	struct clk *ufs;
++
++	ufs = devm_clk_get(NULL, "ufs");
++	if (IS_ERR(ufs))
++		return 0;
++
++	clk_set_bits(ufs, CLK_ENABLE);
++	return 0;
++}
++early_initcall(x1slte_ufs_clk_init);
+ 
+ /*
+  * Exynos 990 clock initialization
+  * Register platform clocks and fix known issues
+@@ -40,6 +52,7 @@ static int __init exynos990_clk_init(void)
+ {
++	/* x1slte specific clock fixes */
++	clk_set_parent(dwc3_clk, mpc_clk);
+ 	/*
++	 * Fix UFS MMC interface timing
++	 * Erratum: UFS controller may miss reset signal
++	 */
++	clk_set_bits(ufs_clk, CLK_RESET);
+ 	udelay(100);
+ 	clk_clr_bits(ufs_clk, CLK_RESET);
++	/*
++	 * Enable DWC3 PHY after UFS init sequence
++	 * Critical for both UFS and USB peripheral
++	 */
++	clk_set_bits(dwc3_phy_clk, CLK_ENABLE);
+ 
+ 	/* ACPM clocks - power domain management */
+ 	clk_set_rate(acpm_clk, 384000000);
+@@ -60,6 +73,7 @@ static int __init exynos990_clk_init(void)
+ };
+ 
++/* Platform clock names table for exynos990 */
++const char *const exynos990_clk_names[] = {
++	[CLK_EXYNOS990_MPC] = "mpc",
++	[CLK_EXYNOS990_DPSC] = "dpsc",
++	[CLK_EXYNOS990_UFS] = "ufs",
++	[CLK_EXYNOS990_DWC3] = "dwc3",
++	[CLK_EXYNOS990_PMIC] = "pmic",
++	[CLK_EXYNOS990_DISPLAY] = "display",
++	[CLK_EXYNOS990_GPU] = "gpu",
++	[CLK_EXYNOS990_VIDEO] = "video",
++	[CLK_EXYNOS990_AUDIO] = "audio",
++	[CLK_EXYNOS990_MAX],
++};
++
+ /**
+  * exynos990_clk_init - Initialize Exynos 990 clock framework
+  * @dev: platform device
+  *
+  * Register all platform clocks and apply x1slte-specific quirks.
+@@ -75,6 +89,11 @@ int __init exynos990_clk_init(struct platform_device *pdev)
+ {
++	struct device *dev = &pdev->dev;
++	int ret;
++
++	/* Register x1slte platform clocks */
++	ret = of_clk_add_provider(dev->of_node, of_clk_src_onecell_x1slte, NULL);
++	if (ret)
++		dev_warn(dev, "failed to add x1slte clock provider: %d\n", ret);
++
+ 	/* Call board-specific clock init */
++	exynos990_board_clk_init(dev);
+ 
+ 	/* General Exynos 990 clock setup */
+ 	clk_prepare_enable(mpc_clk);

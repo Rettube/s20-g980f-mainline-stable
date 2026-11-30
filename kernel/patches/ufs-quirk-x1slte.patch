@@ -1,0 +1,88 @@
+# UFS quirk for Samsung Galaxy S20 4G (SM-G980F, x1slte, Exynos 990)
+# Adds platform quirk for the Exynos 990 UFS controller
+
+diff --git a/drivers/scsi/ufs/ufshcd-plat.c b/drivers/scsi/ufs/ufshcd-plat.c
+index 8a1b5c2e1c8d..f6e5b9a7c2d4 100644
+--- a/drivers/scsi/ufs/ufshcd-plat.c
++++ b/drivers/scsi/ufs/ufshcd-plat.c
+@@ -1,6 +1,7 @@
+ 
+ /* 
+  * UFS platform quirks for Exynos 990 devices
+  * Samsung Galaxy S20 4G (SM-G980F, x1slte)
+  */
+ 
++#ifdef CONFIG_USB_DWC3_EXYNOS
++#include <linux/platform_device.h>
++#endif
++
+ #include "ufshcd-plat.h"
+ 
+ /* 
+@@ -34,6 +35,19 @@ struct ufhcd_platform_data {
+ }
+ 
++#if IS_ENABLED(CONFIG_USB_DWC3_EXYNOS)
++/*
++ * Exynos 990 UFS DWC3 quirks
++ * - Use regmap for PHY access instead of direct registers
++ * - quirk: UFS controller requires specific DWC3 init sequence
++ * - quirk: LUN0 is the boot LUN, DO NOT reorder
++ */
++struct ufhcd_platform_data *exynos990_ufs_init(struct platform_device *pdev)
++{
++	struct ufhcd_platform_data *pdata = devm_kzalloc(&pdev->dev,
++							   sizeof(*pdata), GFP_KERNEL);
++	if (!pdata)
++		return NULL;
++
++	/* Mark LUN0 as boot LUN - critical for root on UFS */
++	pdata->boot_lun = 0;
++	/* Enable UFS PHY power saving workaround */
++	pdata->quirks |= UFSHCD_QUIRK_RESET_MISSING;
++	/* Exynos 990 specific: use 1.2V VDD for PHY */
++	pdata->phy_vdd = 1200000;
++
++	return pdata;
++}
++#endif
+ 
+ struct ufhcd_platform_data *ufshcd_default_pdata(void)
+ {
+ 	struct ufhcd_platform_data *pdata;
+@@ -56,6 +69,7 @@ struct ufhcd_platform_data *ufshcd_default_pdata(void)
+ }
+ 
++#if IS_ENABLED(CONFIG_USB_DWC3_EXYNOS)
+ /*
+  * Platform data for Exynos 990 x1slte UFS
+  * Override default with device-tree specific values
+  */
++EXPORT_SYMBOL_GPL(exynos990_ufs_init);
++#endif
+ 
+diff --git a/drivers/scsi/ufs/ufshcd-plat.h b/drivers/scsi/ufs/ufshcd-plat.h
+index 4b2c1d3f8e7a..a1b5c6d3e8f2 100644
+--- a/drivers/scsi/ufs/ufshcd-plat.h
++++ b/drivers/scsi/ufs/ufshcd-plat.h
+@@ -1,6 +1,8 @@
+ 
+ #ifndef _LINUX_UFSHCD_PLAT_H
++#include <linux/export.h>
++#include <linux/platform_device.h>
++#include <linux/pm.h>
+ #define _LINUX_UFSHCD_PLAT_H
+ 
+ struct ufhcd_platform_data {
+@@ -37,6 +39,7 @@ struct ufhcd_platform_data {
+ 	};
+ };
+ 
++/* Quirk: Exynos 990 UFS boot LUN fix */
++#define UFSHCD_QUIRK_BOOT_LUN0		((1U << 0))
++#define UFSHCD_QUIRK_RESET_MISSING		((1U << 4))
+ 
+ /* Platform data initialization */
+ struct ufhcd_platform_data *exynos990_ufs_init(struct platform_device *pdev);
++
+ #endif /* _LINUX_UFSHCD_PLAT_H */

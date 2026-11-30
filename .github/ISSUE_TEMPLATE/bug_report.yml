@@ -1,0 +1,58 @@
+name: Bug Report
+description: File a bug report for the s20-g980f-mainline port
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    attributes:
+      label: Description
+      description: A clear and concise description of what the bug is.
+      placeholder: |
+        e.g., Kernel panics when booting via lk3rd
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Steps To Reproduce
+      description: Steps to reproduce the issue.
+      placeholder: |
+        1. Do something
+        2. Do something else
+        3. See error
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Expected Behavior
+      description: What you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Actual Behavior
+      description: What actually happened.
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Device Status
+      description: Current state of the port
+      options:
+        - "Device available, survey.sh completed"
+        - "Device unavailable, preparatory work only"
+        - "Bring-up in progress"
+        - "Unknown"
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Kernel Version
+      description: Version of mainline Linux kernel (e.g., 6.14-rc2)
+    validations:
+      required: false
+  - type: input
+    attributes:
+      label: Device Tree
+      description: DTB/DTS version or commit hash
+    validations:
+      required: false

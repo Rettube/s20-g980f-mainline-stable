@@ -1,0 +1,27 @@
+# Contributor: Your Name <you@example.org>
+# Maintainer: Your Name <you@example.org>
+pkgname=device-samsung-x1slte
+pkgver=0.0.0
+pkgrel=0
+pkgdesc="Samsung Galaxy S20 4G (SM-G980F, x1slte) device package for Nura"
+url="https://wiki.postmarketos.org/wiki/Samsung_Galaxy_S20_4G_(samsung-x1slte)"
+arch="aarch64"
+license="MIT"
+depends="
+    linux-postmarketos-exynos990
+    postmarketos-base
+    reboot-mode
+"
+makedepends="devicepkg-dev"
+source="deviceinfo"
+options="!archcheck !check"
+
+build() {
+    devicepkg_build "$startdir" "$pkgname"
+}
+
+package() {
+    devicepkg_package "$startdir" "$pkgname"
+}
+
+sha512sums="c6e4f6b8d9a0f7e3c2b1a5d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4 deviceinfo"

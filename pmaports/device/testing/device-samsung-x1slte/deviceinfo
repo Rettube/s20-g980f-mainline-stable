@@ -1,0 +1,330 @@
+# Reference: https://wiki.postmarketos.org/wiki/Pmbootstrap#Deviceinfo
+# Please use double quotes only. You can source this file in shell scripts.
+
+deviceinfo_format_version="2"
+deviceinfo_name="Samsung Galaxy S20 4G"
+deviceinfo_manufacturer="Samsung"
+deviceinfo_codename="samsung-x1slte"
+deviceinfo_flash_method="heimdall"
+# deviceinfo_flash_method="odin"
+deviceinfo_bootloader="samsung-s-lk"
+deviceinfo_recovery_image="twrp"
+
+# Device related
+deviceinfo_chassis="handset"
+deviceinfo_drm="true"
+deviceinfo_external_storage="true"
+
+# Bootloader related
+deviceinfo_boot_partition="boot"
+deviceinfo_dtbo_partition="dtbo"
+deviceinfo_flash_offset_bootimg="0x10000000"
+deviceinfo_header_version="2"
+deviceinfo_flash_pagesize="2048"
+
+# Kernel related
+deviceinfo_kernel="linux-postmarketos-exynos990"
+deviceinfo_dtb="exynos990-x1slte.dtb"
+deviceinfo_append_dtb="false"
+
+# Rootfs related
+deviceinfo_rootfs_image_sector_size="4096"
+deviceinfo_rootfs_type="ext4"
+
+# Display
+deviceinfo_screen_width="1440"
+deviceinfo_screen_height="3200"
+
+# Bluetooth
+deviceinfo_bluetooth="true"
+
+# Cellular
+deviceinfo_cellular="true"
+
+# Camera
+deviceinfo_camera="false"
+
+# Sensors
+deviceinfo_sensors="false"
+
+# NFC
+deviceinfo_nfc="false"
+
+# GPS
+deviceinfo_gps="false"
+
+# Fingerprint
+deviceinfo_fingerprint="false"
+
+# USB
+deviceinfo_usb_networking="true"
+
+# Keyboard / input
+deviceinfo_virtual_keyboard="true"
+
+# Devices with a hardware keyboard
+deviceinfo_has_keyboard="false"
+
+# Devices with a physical keyboard
+deviceinfo_has_physical_keyboard="false"
+
+# Devices with a trackpoint
+deviceinfo_has_trackpoint="false"
+
+# Devices with a trackball
+deviceinfo_has_trackball="false"
+
+# Devices with a touchscreen
+deviceinfo_has_touchscreen="true"
+
+# Devices with a touchpad
+deviceinfo_has_touchpad="false"
+
+# Devices with a pointing stick
+deviceinfo_has_pointing_stick="false"
+
+# Devices with a joystick
+deviceinfo_has_joystick="false"
+
+# Devices with a gamepad
+deviceinfo_has_gamepad="false"
+
+# Devices with a mouse
+deviceinfo_has_mouse="false"
+
+# Devices with a stylus
+deviceinfo_has_stylus="false"
+
+# Devices with a fingerprint sensor
+deviceinfo_has_fingerprint_sensor="false"
+
+# Devices with a heartbeat sensor
+deviceinfo_has_heartbeat_sensor="false"
+
+# Devices with a barometer
+deviceinfo_has_barometer="false"
+
+# Devices with a thermometer
+deviceinfo_has_thermometer="false"
+
+# Devices with a hygrometer
+deviceinfo_has_hygrometer="false"
+
+# Devices with a magnetometer
+deviceinfo_has_magnetometer="false"
+
+# Devices with an accelerometer
+deviceinfo_has_accelerometer="true"
+
+# Devices with a gyroscope
+deviceinfo_has_gyroscope="true"
+
+# Devices with a proximity sensor
+deviceinfo_has_proximity_sensor="true"
+
+# Devices with an ambient light sensor
+deviceinfo_has_ambient_light_sensor="true"
+
+# Devices with a hall sensor
+deviceinfo_has_hall_sensor="false"
+
+# Devices with a fingerprint sensor
+deviceinfo_has_fingerprint_sensor="false"
+
+# Devices with an iris scanner
+deviceinfo_has_iris_scanner="false"
+
+# Devices with a face unlock
+deviceinfo_has_face_unlock="false"
+
+# Devices with a notification LED
+deviceinfo_has_notification_led="false"
+
+# Devices with an vibration motor
+deviceinfo_has_vibration_motor="true"
+
+# Devices with a speaker
+deviceinfo_has_speaker="true"
+
+# Devices with a microphone
+deviceinfo_has_microphone="true"
+
+# Devices with a headphone jack
+deviceinfo_has_headphone_jack="false"
+
+# Devices with an FM radio
+deviceinfo_has_fm_radio="false"
+
+# Devices with an infrared blaster
+deviceinfo_has_infrared_blaster="false"
+
+# Devices with a USB port
+deviceinfo_has_usb_port="true"
+
+# Devices with a USB Type-C port
+deviceinfo_has_usb_type_c="true"
+
+# Devices with a micro USB port
+deviceinfo_has_micro_usb="false"
+
+# Devices with a mini USB port
+deviceinfo_has_mini_usb="false"
+
+# Devices with a proprietary port
+deviceinfo_has_proprietary_port="false"
+
+# Devices with a docking port
+deviceinfo_has_docking_port="false"
+
+# Devices with a HDMI port
+deviceinfo_has_hdmi_port="false"
+
+# Devices with a DisplayPort
+deviceinfo_has_display_port="false"
+
+# Devices with a VGA port
+deviceinfo_has_vga_port="false"
+
+# Devices with a DVI port
+deviceinfo_has_dvi_port="false"
+
+# Devices with an Ethernet port
+deviceinfo_has_ethernet_port="false"
+
+# Devices with a Wi-Fi
+deviceinfo_has_wifi="true"
+
+# Devices with a Bluetooth
+deviceinfo_has_bluetooth="true"
+
+# Devices with a GPS
+deviceinfo_has_gps="true"
+
+# Devices with a NFC
+deviceinfo_has_nfc="false"
+
+# Devices with a cellular
+deviceinfo_has_cellular="true"
+
+# Devices with a SIM card
+deviceinfo_has_sim_card="true"
+
+# Devices with a microSD card
+deviceinfo_has_microsd_card="true"
+
+# Devices with a removable battery
+deviceinfo_has_removable_battery="false"
+
+# Devices with a non-removable battery
+deviceinfo_has_non_removable_battery="true"
+
+# Devices with a fast charging
+deviceinfo_has_fast_charging="true"
+
+# Devices with a wireless charging
+deviceinfo_has_wireless_charging="true"
+
+# Devices with a reverse wireless charging
+deviceinfo_has_reverse_wireless_charging="false"
+
+# Devices with a USB OTG
+deviceinfo_has_usb_otg="true"
+
+# Devices with a USB host mode
+deviceinfo_has_usb_host="true"
+
+# Devices with a USB device mode
+deviceinfo_has_usb_device="true"
+
+# Devices with a USB charging
+deviceinfo_has_usb_charging="true"
+
+# Devices with a USB audio
+deviceinfo_has_usb_audio="false"
+
+# Devices with a USB video
+deviceinfo_has_usb_video="false"
+
+# Devices with a USB Ethernet
+deviceinfo_has_usb_ethernet="false"
+
+# Devices with a USB serial
+deviceinfo_has_usb_serial="true"
+
+# Devices with a USB MIDI
+deviceinfo_has_usb_midi="false"
+
+# Devices with a USB HID
+deviceinfo_has_usb_hid="false"
+
+# Devices with a USB mass storage
+deviceinfo_has_usb_mass_storage="false"
+
+# Devices with a USB PTP
+deviceinfo_has_usb_ptp="false"
+
+# Devices with a USB MTP
+deviceinfo_has_usb_mtp="false"
+
+# Devices with a USB CDC
+deviceinfo_has_usb_cdc="true"
+
+# Devices with a USB RNDIS
+deviceinfo_has_usb_rndis="true"
+
+# Devices with a USB NCM
+deviceinfo_has_usb_ncm="true"
+
+# Devices with a USB ECM
+deviceinfo_has_usb_ecm="false"
+
+# Devices with a USB EEM
+deviceinfo_has_usb_eem="false"
+
+# Devices with a USB ACM
+deviceinfo_has_usb_acm="true"
+
+# Devices with a USB audio class
+deviceinfo_has_usb_audio_class="false"
+
+# Devices with a USB video class
+deviceinfo_has_usb_video_class="false"
+
+# Devices with a USB Ethernet class
+deviceinfo_has_usb_ethernet_class="false"
+
+# Devices with a USB mass storage class
+deviceinfo_has_usb_mass_storage_class="false"
+
+# Devices with a USB PTP class
+deviceinfo_has_usb_ptp_class="false"
+
+# Devices with a USB MTP class
+deviceinfo_has_usb_mtp_class="false"
+
+# Devices with a USB CDC class
+deviceinfo_has_usb_cdc_class="true"
+
+# Devices with a USB RNDIS class
+deviceinfo_has_usb_rndis_class="true"
+
+# Devices with a USB NCM class
+deviceinfo_has_usb_ncm_class="true"
+
+# Devices with a USB ECM class
+deviceinfo_has_usb_ecm_class="false"
+
+# Devices with a USB EEM class
+deviceinfo_has_usb_eem_class="false"
+
+# Devices with a USB ACM class
+deviceinfo_has_usb_acm_class="true"
+
+# Kernel command line
+deviceinfo_kernel_cmdline="console=tty0 root=/dev/sda32 rootwait ro s3cfb.bootloaderfb=0xf1000000 loglevel=4"
+
+# Initramfs
+deviceinfo_initfs_compression="zstd:fast"
+
+# Boot image generation
+deviceinfo_generate_bootimg="false"

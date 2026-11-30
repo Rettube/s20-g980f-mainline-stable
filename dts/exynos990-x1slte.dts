@@ -1,0 +1,33 @@
+/dts-v1/;
+
+/ {
+	model = "Samsung Galaxy S20 4G (SM-G980F)";
+	compatible = "samsung,x1slte", "samsung,exynos990";
+
+	#address-cells = <2>;
+	#size-cells = <2>;
+
+	chosen {
+		bootargs = "console=tty0 root=/dev/sda32 rootwait ro s3cfb.bootloaderfb=0xf1000000 loglevel=4";
+	};
+
+	memory@80000000 {
+		device_type = "memory";
+		reg = <0x0 0x80000000 0x0 0x3ab00000>,
+		      /* Memory hole */
+		      <0x0 0xc1200000 0x0 0x1ee00000>,
+		      /* Memory hole */
+		      <0x0 0xe1900000 0x0 0x1e700000>,
+		      /* Memory hole */
+		      <0x8 0x80000000 0x1 0x7ec00000>;
+	};
+
+	simplefb: simple-framebuffer {
+		compatible = "simple-framebuffer";
+		status = "okay";
+		width = <1440>;
+		height = <3200>;
+		stride = <(1440 * 4)>;
+		format = "a8r8g8b8";
+	};
+};

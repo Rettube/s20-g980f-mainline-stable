@@ -1,0 +1,51 @@
+name: Build kernel (manual)
+
+# Full kernel build is heavy (clones a ~600 MB tree and compiles for a while).
+# It runs only on manual dispatch so it never blocks normal pushes/PRs.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Make target"
+        required: false
+        default: "Image dtbs"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build x1slte kernel
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu make bc bison flex \
+            libssl-dev device-tree-compiler git
+
+      - name: Build kernel and DTB
+        run: |
+          ./kernel/build.sh
+
+      - name: Verify artifacts
+        run: |
+          test -f kernel/linux990/arch/arm64/boot/Image
+          test -f kernel/linux990/arch/arm64/boot/dts/exynos/exynos990-x1slte.dtb
+          dtc -I dtb -O dts -o /tmp/x1slte.check.dts \
+            kernel/linux990/arch/arm64/boot/dts/exynos/exynos990-x1slte.dtb
+          grep -q "Samsung Galaxy S20" /tmp/x1slte.check.dts
+          echo "Build verified"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: x1slte-kernel
+          path: |
+            kernel/linux990/arch/arm64/boot/Image
+            kernel/linux990/arch/arm64/boot/dts/exynos/exynos990-x1slte.dtb
+          if-no-files-found: error
+          retention-days: 14

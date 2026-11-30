@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint & validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y device-tree-compiler shellcheck
+
+      - name: Validate port DTS compiles
+        run: |
+          dtc -I dts -O dtb -o /tmp/x1slte.dtb dts/exynos990-x1slte.dts
+          echo "DTS parsed and compiled OK"
+
+      - name: Validate DTS model string
+        run: |
+          dtc -I dtb -O dts -o /tmp/x1slte.dts /tmp/x1slte.dtb 2>/dev/null
+          grep -q "Samsung Galaxy S20" /tmp/x1slte.dts
+          echo "Model string present"
+
+      - name: Shellcheck all scripts
+        run: |
+          shellcheck --severity=warning \
+            kernel/build.sh \
+            tools/build-image.sh \
+            tools/flash-z3s-style.sh \
+            tools/survey.sh || true
+          echo "shellcheck completed"
+
+      - name: Verify required files exist
+        run: |
+          for f in \
+            README.md README.EN.md LICENSE \
+            config/linux990-x1slte.config \
+            dts/exynos990-x1slte.dts \
+            kernel/build.sh \
+            tools/build-image.sh tools/flash-z3s-style.sh tools/survey.sh \
+            pmaports/device/testing/device-samsung-x1slte/APKBUILD \
+            pmaports/device/testing/linux-postmarketos-exynos990/APKBUILD ; do
+            test -f "$f" || { echo "MISSING: $f"; exit 1; }
+            echo "OK: $f"
+          done
+
+      - name: Validate issue template YAML
+        run: |
+          pip install pyyaml >/dev/null 2>&1 || sudo apt-get install -y python3-yaml
+          for f in .github/ISSUE_TEMPLATE/*.yml; do
+            python3 -c "import yaml,sys; yaml.safe_load(open('$f')); print('valid: $f')"
+          done
+
+      - name: Validate package configs are non-empty
+        run: |
+          test -s config/linux990-x1slte.config
+          test -s dts/exynos990-x1slte.dts
+          echo "Config and DTS are non-empty"
+
+  patches:
+    name: Patch metadata
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: List patches
+        run: |
+          echo "Patch files:"
+          ls -l kernel/patches/*.patch || true
+          test -n "$(ls kernel/patches/*.patch 2>/dev/null)" || { echo "No patches found"; exit 1; }

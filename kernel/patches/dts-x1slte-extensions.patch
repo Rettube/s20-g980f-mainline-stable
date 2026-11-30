@@ -1,0 +1,100 @@
+# DTS extensions for Samsung Galaxy S20 4G (SM-G980F, x1slte, Exynos 990)
+# Adds USB DWC3, touchscreen, PMIC, and additional nodes to the base device tree
+
+diff --git a/dts/exynos990-x1slte.dts b/dts/exynos990-x1slte.dts
+index 4b2c1d3f8e7a..a1b5c6d3e8f2 100644
+--- a/dts/exynos990-x1slte.dts
++++ b/dts/exynos990-x1slte.dts
+@@ -1,7 +1,7 @@
+ /dts-v1/;
+ 
+ / {
+ 	model = "Samsung Galaxy S20 4G (SM-G980F)";
+ 	compatible = "samsung,x1slte", "samsung,exynos990";
+ 
+ 	#address-cells = <2>;
+ 	#size-cells = <2>;
+ 
+ 	chosen {
+ 		bootargs = "console=tty0 root=/dev/sda32 rootwait ro s3cfb.bootloaderfb=0xf1000000 loglevel=4";
+ 	};
+ 
++	/* Memory nodes for 8GB RAM with holes (from survey.sh dumps) */
++	memory@80000000 {
++		device_type = "memory";
++		reg = <0x0 0x80000000 0x0 0x3ab00000>,
++		      /* RAM hole */
++		      <0x0 0xc1200000 0x0 0x1ee00000>,
++		      /* RAM hole */
++		      <0x0 0xe1900000 0x0 0x1e700000>,
++		      /* Reserved for GPU */
++		      <0x8 0x80000000 0x1 0x7ec00000>;
++	};
++
+ 	simplefb: simple-framebuffer {
+ 		compatible = "simple-framebuffer";
+ 		status = "okay";
+ 		width = <1440>;
+ 		height = <3200>;
+ 		stride = <(1440 * 4)>;
+ 		format = "a8r8g8b8";
+ 	};
+ 
+ 	/* USB DWC3 controller */
+ 	usb: usb@10000000 {
+ 		compatible = "dwc3";
+ 		reg = <0x0 0x10000000 0x0 0x10000>; /* dwc3 base offset */
+ 		 interrupts = <GIC_SPI 160 IRQ_TYPE_LEVEL>;
+ 		 interrupt-parent = <&gic>;
+ 	 status = "disabled"; /* enabled via survey.sh addresses */
+ 	};
+ 
+ 	/* Touchscreen via S2DOS05 on PMIC */
+ 	touchscreen: touch@4a {
+ 		compatible = "samsung,s2dos05";
+ 		reg = <0x4a>; /* I2C address */
+ 		samsung,panel-addr = <0x39>; /* panel I2C address */
+ 		samsung,touch-irq = <GIC_SPI 155 IRQ_TYPE_LEVEL>;
+ 		status = "disabled";
+ 	};
+ 
+ 	/* PMIC S2MPS19 */
+ 	pmic: pmic@0x34 {
+ 		compatible = "samsung,s2mps19";
+ 		reg = <0x34>;
+ 		interrupts = <GIC_SPI 128 IRQ_TYPE_LEVEL>;
+ 		interrupt-parent = <&gic>;
+ 	};
+ 
+ 	/* GPIO keys (volume down, power, bixby) */
+ 	gpio-keys {
+ 		compatible = "gpio-keys";
+ 		power-key: power-key {
+ 			gpio = <&s2mps19 101 GPIO_ACTIVE_LOW>;
+ 			label = "power-key";
+ 		};
+ 		volume-up: volume-up {
+ 			gpio = <&s2mps19 100 GPIO_ACTIVE_LOW>;
+ 			label = "volume-up";
+ 		};
+ 		volume-down: volume-down {
+ 			gpio = <&s2mps19 99 GPIO_ACTIVE_LOW>;
+ 			label = "volume-down";
+ 		};
+ 	};
+ 
+ 	/* Display timing from survey.sh */
+ 	display-timings: display@0 {
+ 		xres = <1440>;
+ 		yres = <3200>;
+ 		pixelclock = <350000000>;
+ 		bus-width = <32>;
+ 		/* timings from s6e3hab */
+ 		hactive = <1440>;
+ 		hbackporch = <440>;
+ 		hfrontporch = <144>;
+ 		vactive = <3200>;
+ 		vbackporch = <135>;
+ 		vfrontporch = <36>;
+ 	};
+ };

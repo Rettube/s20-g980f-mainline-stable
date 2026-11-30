@@ -1,0 +1,52 @@
+Samsung Galaxy S20 4G (SM-G980F, x1slte, Exynos 990) - Bootloader Information
+================================================================================
+
+Bootchain: S-Boot -> S-LK -> lk3rd/uniLoader -> mainline Linux
+
+STOCK BOOTLOADER:
+- S-Boot: Samsung's initial bootloader (stored in eMMC)
+- S-LK: Samsung Little Kernel (cannot boot mainline Linux directly)
+- To boot mainline Linux: requires lk3rd or uniLoader shim
+
+lk3rd / uniLoader:
+- Small boot shim that loads Image + dtbo from download mode
+- Uses Heimdall for flashing
+- mkbootimg v2 container format (see tools/build-image.sh)
+
+DIRECTORY CONTENTS:
+- This README: Bootchain overview
+- Reference: tools/build-image.sh (packs boot image for lk3rd)
+- Reference: tools/flash-z3s-style.sh (Heimdall flash script)
+- dts/exynos990-x1slte.dts: Device tree source for x1slte
+- config/linux990-x1slte.config: Kernel config fragment
+- kernel/linux990/arch/arm64/boot/dts/exynos/exynos990-x1slte.dtb: Compiled DTB
+
+FLASHING VIA HEIMDALL:
+1. Build boot image: ./tools/build-image.sh <Image> <dtb> <ramdisk> <boot.img>
+2. Flash: ./tools/flash-z3s-style.sh boot.img (Heimdall, Download mode)
+3. After boot: USB console (ADB/RNDIS) for bring-up
+
+PARTITIONS (from device survey):
+- boot: mainline kernel image + dtbo
+- dtbo: Device Tree Blob overlay
+- vbmeta: Verified boot metadata
+- Other: UFS, microSD, FPC, etc. (see survey.sh output)
+
+REFERENCE PORTS:
+- Bentlybro/z3s-mainline-linux: Exynos 990 port reference
+- bshbsh404/galaxy-s20fe-mainline-linux: Galaxy S20 FE reference
+
+NEXT STEPS (when device available):
+1. Run tools/survey.sh on device (adb, root)
+2. Revise dts/exynos990-x1slte.dts under new addresses
+3. ./kernel/build.sh - compile Image + dtbs + modules
+4. ./tools/build-image.sh - pack boot.img
+5. ./tools/flash-z3s-style.sh - flash via Heimdall
+6. pmbootstrap init -> select samsung-x1slte -> pmbootstrap install
+7. Post-first-boot: USB console + RNDIS, then incremental bring-up
+
+FOR DEVELOPERS:
+- Cross-compile: aarch64-linux-gnu-gcc
+- Build host: x86_64 Linux
+- Kernel: exynos990-mainline (6.14-rc2 base)
+- Device: Samsung Galaxy S20 4G (SM-G980F, x1slte)

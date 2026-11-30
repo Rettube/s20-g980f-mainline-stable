@@ -1,0 +1,1935 @@
+diff --git a/arch/arm64/boot/dts/exynos/Makefile b/arch/arm64/boot/dts/exynos/Makefile
+index 7a934499b235..6e617db34f79 100644
+--- a/arch/arm64/boot/dts/exynos/Makefile
++++ b/arch/arm64/boot/dts/exynos/Makefile
+@@ -9,5 +9,6 @@ dtb-$(CONFIG_ARCH_EXYNOS) += \
+ 	exynos850-e850-96.dtb		\
+ 	exynos8895-dreamlte.dtb		\
+ 	exynos990-c1s.dtb		\
++	exynos990-z3s.dtb		\
+ 	exynosautov9-sadk.dtb		\
+ 	exynosautov920-sadk.dtb
+diff --git a/arch/arm64/boot/dts/exynos/exynos990-c1s.dts b/arch/arm64/boot/dts/exynos/exynos990-c1s.dts
+index 8594c9bfde82..550c334dfbc6 100644
+--- a/arch/arm64/boot/dts/exynos/exynos990-c1s.dts
++++ b/arch/arm64/boot/dts/exynos/exynos990-c1s.dts
+@@ -24,6 +24,8 @@ chosen {
+ 		#size-cells = <2>;
+ 		ranges;
+ 
++		bootargs = "console=tty0 loglevel=8 root=/dev/mem0 initrd=0x84000000,0x1000000";
++
+ 		framebuffer0: framebuffer@f1000000 {
+ 			compatible = "simple-framebuffer";
+ 			reg = <0 0xf1000000 0 (1080 * 2400 * 4)>;
+diff --git a/arch/arm64/boot/dts/exynos/exynos990-pinctrl.dtsi b/arch/arm64/boot/dts/exynos/exynos990-pinctrl.dtsi
+index a03d36458d76..45887b1041d5 100644
+--- a/arch/arm64/boot/dts/exynos/exynos990-pinctrl.dtsi
++++ b/arch/arm64/boot/dts/exynos/exynos990-pinctrl.dtsi
+@@ -111,6 +111,13 @@ speedy1_bus: speedy1-bus-pins {
+ 	};
+ 
+ 	/* UART1 is also referred to as UART_BT in downstream. */
++	uart1_bus_norts: uart1-bus-norts-pins {
++		samsung,pins = "gpq0-3", "gpq0-1", "gpq0-0";
++		samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
++		samsung,pin-drv = <EXYNOS5420_PIN_DRV_LV1>;
++		samsung,pin-pud = <EXYNOS_PIN_PULL_UP>;
++	};
++
+ 	uart1_bus_single: uart1-bus-pins {
+ 		samsung,pins = "gpq0-3", "gpq0-2", "gpq0-1", "gpq0-0";
+ 		samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
+@@ -926,6 +933,14 @@ hsi2c7_bus: hsi2c7-bus-pins {
+ 		samsung,pin-drv = <EXYNOS5420_PIN_DRV_LV1>;
+ 	};
+ 
++	/* CS35L41 speaker-amp i2c bus (hsi2c@10680000, USI_I2C on gpp4). */
++	hsi2c31_bus: hsi2c31-bus-pins {
++		samsung,pins = "gpp4-2", "gpp4-3";
++		samsung,pin-function = <EXYNOS_PIN_FUNC_3>;
++		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
++		samsung,pin-drv = <EXYNOS5420_PIN_DRV_LV1>;
++	};
++
+ 	hsi2c8_bus: hsi2c8-bus-pins {
+ 		samsung,pins = "gpp2-0", "gpp2-1";
+ 		samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
+diff --git a/arch/arm64/boot/dts/exynos/exynos990.dtsi b/arch/arm64/boot/dts/exynos/exynos990.dtsi
+index 6fa9f028110c..28851b97e8cb 100644
+--- a/arch/arm64/boot/dts/exynos/exynos990.dtsi
++++ b/arch/arm64/boot/dts/exynos/exynos990.dtsi
+@@ -7,6 +7,7 @@
+ 
+ #include <dt-bindings/interrupt-controller/arm-gic.h>
+ #include <dt-bindings/clock/exynos990.h>
++#include <dt-bindings/gpio/gpio.h>
+ 
+ / {
+ 	compatible = "samsung,exynos990";
+@@ -98,6 +99,7 @@ cpu0: cpu@0 {
+ 			compatible = "arm,cortex-a55";
+ 			reg = <0x0>;
+ 			enable-method = "psci";
++			capacity-dmips-mhz = <330>;
+ 		};
+ 
+ 		cpu1: cpu@1 {
+@@ -105,6 +107,7 @@ cpu1: cpu@1 {
+ 			compatible = "arm,cortex-a55";
+ 			reg = <0x1>;
+ 			enable-method = "psci";
++			capacity-dmips-mhz = <330>;
+ 		};
+ 
+ 		cpu2: cpu@2 {
+@@ -112,6 +115,7 @@ cpu2: cpu@2 {
+ 			compatible = "arm,cortex-a55";
+ 			reg = <0x2>;
+ 			enable-method = "psci";
++			capacity-dmips-mhz = <330>;
+ 		};
+ 
+ 		cpu3: cpu@3 {
+@@ -119,6 +123,7 @@ cpu3: cpu@3 {
+ 			compatible = "arm,cortex-a55";
+ 			reg = <0x3>;
+ 			enable-method = "psci";
++			capacity-dmips-mhz = <330>;
+ 		};
+ 
+ 		cpu4: cpu@100 {
+@@ -126,6 +131,7 @@ cpu4: cpu@100 {
+ 			compatible = "arm,cortex-a76";
+ 			reg = <0x4>;
+ 			enable-method = "psci";
++			capacity-dmips-mhz = <1024>;
+ 		};
+ 
+ 		cpu5: cpu@101 {
+@@ -133,6 +139,7 @@ cpu5: cpu@101 {
+ 			compatible = "arm,cortex-a76";
+ 			reg = <0x5>;
+ 			enable-method = "psci";
++			capacity-dmips-mhz = <1024>;
+ 		};
+ 
+ 		cpu6: cpu@200 {
+@@ -140,6 +147,7 @@ cpu6: cpu@200 {
+ 			compatible = "samsung,mongoose-m5";
+ 			reg = <0x6>;
+ 			enable-method = "psci";
++			capacity-dmips-mhz = <1024>;
+ 		};
+ 
+ 		cpu7: cpu@201 {
+@@ -147,6 +155,7 @@ cpu7: cpu@201 {
+ 			compatible = "samsung,mongoose-m5";
+ 			reg = <0x7>;
+ 			enable-method = "psci";
++			capacity-dmips-mhz = <1024>;
+ 		};
+ 	};
+ 
+@@ -167,6 +176,118 @@ ufs_unipro: ufs-unipro {
+ 		clock-frequency = <26000000>;
+ 	};
+ 
++	ufs_core_clock: ufs-core-clock {
++		compatible = "fixed-clock";
++		#clock-cells = <0>;
++		clock-frequency = <166562500>;
++	};
++
++	/*
++	 * The AP<->APM mailbox needs a pclk. exynos990 has no CMU_APM driver
++	 * in mainline yet; the ALIVE domain is already clocked by the
++	 * bootloader, so stub it.
++	 */
++	apm_mbox_pclk: clock-apm-mbox {
++		compatible = "fixed-clock";
++		#clock-cells = <0>;
++		clock-frequency = <26000000>;
++		clock-output-names = "apm_mbox_pclk";
++	};
++
++	firmware {
++		acpm_ipc: power-management {
++			compatible = "samsung,exynos990-acpm-ipc";
++			mboxes = <&ap2apm_mailbox>;
++			shmem = <&apm_sram>;
++
++			pmic-probe {
++				compatible = "samsung,exynos990-pmic-probe";
++			};
++		};
++	};
++
++	/* Touch (S6SY761) helpers: the PERIC1 sub-CMU isn't modelled, so stub
++	 * the HSI2C clock; the two rails are real S2MPS19 LDOs (enabled via ACPM),
++	 * the fixed-regulators just satisfy the driver's vdd/avdd bulk-get. */
++	/* CMU_G3D isn't modelled; stub the GPU clock like the touch one. */
++	gpu_clk: gpu-clock {
++		compatible = "fixed-clock";
++		#clock-cells = <0>;
++		clock-frequency = <800000000>;
++		clock-output-names = "gpu_clk";
++	};
++
++	tsp_i2c_clk: tsp-i2c-clock {
++		compatible = "fixed-clock";
++		#clock-cells = <0>;
++		clock-frequency = <200000000>;
++		clock-output-names = "tsp_i2c_clk";
++	};
++
++	/* Speaker-amp i2c bus clock (hsi2c@10680000). CMU_PERIC1 i2c gate is not
++	 * modelled; the bootloader leaves it clocked. 200MHz ipclk source. */
++	amp_i2c_clk: amp-i2c-clock {
++		compatible = "fixed-clock";
++		#clock-cells = <0>;
++		clock-frequency = <200000000>;
++		clock-output-names = "amp_i2c_clk";
++	};
++
++	/* CS35L41 supplies: VA = 1.8V analog, VP = boost input (battery rail).
++	 * Fixed always-on stubs; the amps are already powered by the PMIC. */
++	amp_va: regulator-amp-va {
++		compatible = "regulator-fixed";
++		regulator-name = "cs35l41-va";
++		regulator-min-microvolt = <1800000>;
++		regulator-max-microvolt = <1800000>;
++		regulator-always-on;
++	};
++
++	amp_vp: regulator-amp-vp {
++		compatible = "regulator-fixed";
++		regulator-name = "cs35l41-vp";
++		regulator-min-microvolt = <3800000>;
++		regulator-max-microvolt = <3800000>;
++		regulator-always-on;
++	};
++
++	/* Bluetooth UART clock. The CMU is not modelled and the bootloader leaves
++	 * UART1 clocked; samsung_tty derives the baud divisor from this rate, so it
++	 * must match the real ipclk_uart1 (200MHz, the Exynos UART baud source). */
++	bt_uart_clk: bt-uart-clock {
++		compatible = "fixed-clock";
++		#clock-cells = <0>;
++		clock-frequency = <200000000>;
++		clock-output-names = "bt_uart_clk";
++	};
++
++	/* Samsung Galaxy S20 Ultra 5G battery pack. Parameters from the factory
++	 * battery config: charge-termination (float) voltage 4.38V, ~5000 mAh.
++	 * The max77705 charger uses voltage-max-design as the CV float target, so
++	 * this must match the cell - it is the safety-critical value. */
++	z3s_battery: battery {
++		compatible = "simple-battery";
++		device-chemistry = "lithium-ion";
++		voltage-max-design-microvolt = <4380000>;
++		voltage-min-design-microvolt = <3300000>;
++		charge-full-design-microamp-hours = <5000000>;
++		constant-charge-voltage-max-microvolt = <4380000>;
++		constant-charge-current-max-microamp = <2100000>;
++		charge-term-current-microamp = <360000>;
++	};
++
++	tsp_vdd: regulator-tsp-vdd {
++		compatible = "regulator-fixed";
++		regulator-name = "tsp_vdd";
++		regulator-always-on;
++	};
++
++	tsp_avdd: regulator-tsp-avdd {
++		compatible = "regulator-fixed";
++		regulator-name = "tsp_avdd";
++		regulator-always-on;
++	};
++
+ 	soc: soc@0 {
+ 		compatible = "simple-bus";
+ 		ranges = <0x0 0x0 0x0 0x20000000>;
+@@ -266,10 +387,431 @@ cmu_hsi0: clock-controller@10a00000 {
+ 
+ 		};
+ 
++		/* CMU_AUD: the audio clock management unit. Derives audif/uaif/bus/
++		 * cnt and the two AUD PLLs from CMU_TOP's aud_cpu feed. Lives inside
++		 * the AUD power domain, so it must be powered before probe. */
++		cmu_aud: clock-controller@18c00000 {
++			compatible = "samsung,exynos990-cmu-aud";
++			reg = <0x18c00000 0x8000>;
++			#clock-cells = <1>;
++
++			clocks = <&oscclk>, <&cmu_top CLK_DOUT_CMU_AUD_CPU>;
++			clock-names = "oscclk", "dout_aud_cpu";
++
++			power-domains = <&pd_aud>;
++		};
++
++		sysreg_hsi1: sysreg@13020000 {
++			compatible = "samsung,exynosautov9-fsys2-sysreg",
++				     "samsung,exynosautov9-sysreg", "syscon";
++			reg = <0x13020000 0x1000>;
++		};
++
++		ufs_0: ufs@13100000 {
++			compatible = "samsung,exynos990-ufs";
++			reg = <0x13100000 0x200>,
++			      <0x13101100 0x200>,
++			      <0x13180000 0x8000>,
++			      <0x132a0000 0x100>;
++			reg-names = "hci", "vs_hci", "unipro", "ufsp";
++			interrupts = <GIC_SPI 321 IRQ_TYPE_LEVEL_HIGH>;
++			clocks = <&ufs_core_clock>,
++				<&ufs_core_clock>;
++			clock-names = "core_clk", "sclk_unipro_main";
++			freq-table-hz = <0 0>, <0 0>;
++			pinctrl-0 = <&ufs_rst_n &ufs_refclk_out>;
++			pinctrl-names = "default";
++			phys = <&ufs_0_phy>;
++			phy-names = "ufs-phy";
++			samsung,sysreg = <&sysreg_hsi1 0x700>;
++			status = "okay";
++		};
++
++		mmc_2: mmc@132e0000 {
++			compatible = "samsung,exynos7-dw-mshc";
++			reg = <0x132e0000 0x2000>;
++			interrupts = <GIC_SPI 313 IRQ_TYPE_LEVEL_HIGH>;
++			#address-cells = <1>;
++			#size-cells = <0>;
++			clocks = <&cmu_top CLK_GOUT_CMU_HSI1_BUS>,
++				 <&cmu_top CLK_GOUT_CMU_HSI1_MMC_CARD>;
++			clock-names = "biu", "ciu";
++			fifo-depth = <0x40>;
++			card-detect-delay = <200>;
++			clock-frequency = <800000000>;
++			samsung,dw-mshc-ciu-div = <3>;
++			samsung,dw-mshc-sdr-timing = <3 0 2 0>;
++			samsung,dw-mshc-ddr-timing = <3 0 2 1>;
++			pinctrl-names = "default";
++			pinctrl-0 = <&sd2_clk &sd2_cmd &sd2_bus1 &sd2_bus4>;
++			bus-width = <4>;
++			/* z3s-sd-stability: the card-detect GPIO (gpa1-5) glitches under
++			 * sustained I/O and triggers endless card re-init (400kHz<->HS
++			 * storm that stalls all reads). Ignore the flaky CD line and POLL
++			 * instead -- boot-safe: polling keeps retrying until the ACPM shim
++			 * powers the rails (~1.2s), unlike non-removable which inits once.
++			 * Also cap the bus at a stable 25 MHz. */
++			broken-cd;
++			disable-wp;
++			max-frequency = <25000000>;
++			cap-sd-highspeed;
++			status = "okay";
++		};
++
++		ufs_0_phy: phy@13104000 {
++			compatible = "samsung,exynos990-ufs-phy";
++			reg = <0x13104000 0x3000>;
++			reg-names = "phy-pma";
++			samsung,pmu-syscon = <&pmu_system_controller>;
++			#phy-cells = <0>;
++			clocks = <&oscclk>;
++			clock-names = "ref_clk";
++			status = "okay";
++		};
++
++		/* PERIC1 system registers — the exynos-usi driver writes the USI mode
++		 * (I2C) here to mux the touch bus. */
++		sysreg_peric1: syscon@10720000 {
++			compatible = "samsung,exynos990-peric1-sysreg", "syscon";
++			reg = <0x10720000 0x10000>;
++		};
++
++		/* Touch panel (Samsung S6SY761) on HSI2C15, behind a PERIC1 USI block.
++		 * The USI MUST be muxed to I2C first: exynos-usi writes SW_CONF
++		 * (sysreg_peric1 + 0x1024) from samsung,mode, THEN of_platform_populate
++		 * probes the hsi2c child -> bus is already I2C, no tx-timeout hang. */
++		usi_touch: usi@108d00c0 {
++			compatible = "samsung,exynos850-usi";
++			reg = <0x108d00c0 0x20>;
++			ranges;
++			#address-cells = <1>;
++			#size-cells = <1>;
++			clocks = <&tsp_i2c_clk>, <&tsp_i2c_clk>;
++			clock-names = "pclk", "ipclk";
++			samsung,sysreg = <&sysreg_peric1 0x1024>;
++			samsung,mode = <3>; /* USI_V2_I2C */
++			status = "okay";
++
++			hsi2c_15: i2c@108d0000 {
++				compatible = "samsung,exynosautov9-hsi2c";
++				reg = <0x108d0000 0xc0>;
++				interrupts = <GIC_SPI 420 IRQ_TYPE_LEVEL_HIGH>;
++				#address-cells = <1>;
++				#size-cells = <0>;
++				clocks = <&tsp_i2c_clk>, <&tsp_i2c_clk>;
++				clock-names = "hsi2c", "hsi2c_pclk";
++				pinctrl-names = "default";
++				pinctrl-0 = <&hsi2c15_bus>;
++				status = "okay";
++
++				touchscreen@48 {
++					compatible = "samsung,s6sy761";
++					reg = <0x48>;
++					interrupt-parent = <&gpa1>;
++					interrupts = <0 IRQ_TYPE_LEVEL_LOW>;
++					vdd-supply = <&s2dos05_ldo2>;
++					avdd-supply = <&s2dos05_ldo3>;
++				};
++			};
++		};
++
++		/* PERIC0 system registers — the exynos-usi driver writes USI mode (I2C)
++		 * here to mux the display sub-PMIC bus. */
++		sysreg_peric0: syscon@10420000 {
++			compatible = "samsung,exynos990-peric0-sysreg", "syscon";
++			reg = <0x10420000 0x10000>;
++		};
++
++		/* Display sub-PMIC bus: S2DOS05 @0x60 on HSI2C4 (PERIC0), behind a USI
++		 * block — mirrors the proven touch setup. exynos-usi muxes SW_CONF to I2C
++		 * (sysreg_peric0 + 0x1014 = usi_2) and clears the USI reset, THEN probes the hsi2c
++		 * child. The S2DOS05 powers the AMOLED panel (ELVSS) AND the touch rails
++		 * (LDO2 = tsp_io 1.8V, LDO3 = tsp_avdd 3.0V); enabling REG 0x03 bits 1+2
++		 * should finally wake the Y79A touch chip on hsi2c@108d0000. */
++		usi_dp: usi@105900c0 {
++			compatible = "samsung,exynos850-usi";
++			reg = <0x105900c0 0x20>;
++			ranges;
++			#address-cells = <1>;
++			#size-cells = <1>;
++			clocks = <&tsp_i2c_clk>, <&tsp_i2c_clk>;
++			clock-names = "pclk", "ipclk";
++			samsung,sysreg = <&sysreg_peric0 0x1014>;
++			samsung,mode = <3>; /* USI_V2_I2C */
++			status = "okay";
++
++			hsi2c_4: i2c@10590000 {
++				compatible = "samsung,exynosautov9-hsi2c";
++				reg = <0x10590000 0xc0>;
++				interrupts = <GIC_SPI 403 IRQ_TYPE_LEVEL_HIGH>;
++				#address-cells = <1>;
++				#size-cells = <0>;
++				clocks = <&tsp_i2c_clk>, <&tsp_i2c_clk>;
++				clock-names = "hsi2c", "hsi2c_pclk";
++				pinctrl-names = "default";
++				pinctrl-0 = <&hsi2c4_bus>;
++				status = "okay";
++
++				/* Display sub-PMIC. Only the touch rails are exposed - the
++				 * panel rails (BUCK1/LDO1/LDO4/ELVSS) are left alone so the
++				 * regulator core can never disable them and blank the screen. */
++				s2dos05: pmic@60 {
++					compatible = "samsung,s2dos05";
++					reg = <0x60>;
++
++					regulators {
++						s2dos05_ldo2: ldo2 {
++							regulator-name = "tsp_io";
++							regulator-min-microvolt = <1800000>;
++							regulator-max-microvolt = <1800000>;
++							regulator-boot-on;
++						};
++
++						s2dos05_ldo3: ldo3 {
++							regulator-name = "tsp_avdd";
++							regulator-min-microvolt = <3000000>;
++							regulator-max-microvolt = <3000000>;
++							regulator-boot-on;
++						};
++					};
++				};
++			};
++		};
++
++		/* MAX77705 PMIC bus: dedicated HSI2C7 @0x105C0000 (PERIC0), pins gpp1-6/7.
++		 * The block routes through a USI-I2C-v2 front end, so it needs the exynos-usi
++		 * wrapper to mux SW_CONF to I2C and clear the USI reset, mirroring the s2dos05
++		 * and touch buses. USI SFR is base+0xc0 = 0x105c00c0; SW_CONF is sysreg_peric0
++		 * + 0x1020 (usi7, contiguous with usi4=0x1014 on hsi2c4). We bring up ONLY the
++		 * fuel gauge (ModelGauge m5 at 0x36, MAX17042-compatible) for read-only battery
++		 * state; the PMIC/charger/MUIC at 0x66/0x69/0x4a need the max77705 MFD, which is
++		 * not in mainline yet. */
++		usi_pmic: usi@105c00c0 {
++			compatible = "samsung,exynos850-usi";
++			reg = <0x105c00c0 0x20>;
++			ranges;
++			#address-cells = <1>;
++			#size-cells = <1>;
++			clocks = <&tsp_i2c_clk>, <&tsp_i2c_clk>;
++			clock-names = "pclk", "ipclk";
++			samsung,sysreg = <&sysreg_peric0 0x1020>;
++			samsung,mode = <3>; /* USI_V2_I2C */
++			status = "okay";
++
++			hsi2c_7: i2c@105c0000 {
++				compatible = "samsung,exynosautov9-hsi2c";
++				reg = <0x105c0000 0xc0>;
++				interrupts = <GIC_SPI 404 IRQ_TYPE_LEVEL_HIGH>;
++				#address-cells = <1>;
++				#size-cells = <0>;
++				clocks = <&tsp_i2c_clk>, <&tsp_i2c_clk>;
++				clock-names = "hsi2c", "hsi2c_pclk";
++				pinctrl-names = "default";
++				pinctrl-0 = <&hsi2c7_bus>;
++				status = "okay";
++
++				/* MAX77705 fuel gauge (ModelGauge m5). Read-only battery
++				 * state: capacity, voltage, current, temperature. The gauge
++				 * is already configured by the bootloader, so the driver
++				 * only reads (it reloads the model on power-on-reset only). */
++				fuelgauge@36 {
++					compatible = "maxim,max17050";
++					reg = <0x36>;
++					maxim,rsns-microohm = <5000>;
++					power-supplies = <&z3s_charger>;
++				};
++
++				/* MAX77705 charger at 0x69 on the same bus. Standalone (no MFD):
++				 * it configures and enables charging from the z3s_battery info
++				 * (float 4.38V, ~5000 mAh). The PMIC interrupt is optional (driver
++				 * patched), so cable/charge state is polled - fine for the desktop,
++				 * which polls power state anyway. Reports ONLINE + Charging status. */
++				z3s_charger: charger@69 {
++					compatible = "maxim,max77705-charger";
++					reg = <0x69>;
++					monitored-battery = <&z3s_battery>;
++				};
++			};
++		};
++
++		/* CS35L41 speaker amps on hsi2c@10680000 (USI_I2C, gpp4), wrapped in
++		 * exynos-usi. THE KEY FIX: the USI block powers up held in reset
++		 * (USI_CON bit0); the wrapper clears it (proven - without it every i2c
++		 * transfer times out and i2cdetect finds nothing). The SW_CONF mode is
++		 * already I2C from the bootloader, so samsung,sysreg is omitted and the
++		 * driver (patched) only does the USI_CON reset. Two CS35L41 amps: 0x40
++		 * right (reset gpb2-5), 0x41 left (reset gpb2-4), INT shared on gpm24,
++		 * fed by ABOX UAIF3. Boost params are the y2s values (same SoC+amp). */
++		amp_usi: usi@106800c0 {
++			compatible = "samsung,exynos850-usi";
++			reg = <0x106800c0 0x20>;
++			ranges;
++			#address-cells = <1>;
++			#size-cells = <1>;
++			clocks = <&amp_i2c_clk>, <&amp_i2c_clk>;
++			clock-names = "pclk", "ipclk";
++			samsung,mode = <3>; /* USI_V2_I2C */
++			samsung,clkreq-on;
++			status = "okay";
++
++			amp_i2c: i2c@10680000 {
++				compatible = "samsung,exynosautov9-hsi2c";
++				reg = <0x10680000 0xc0>;
++				interrupts = <GIC_SPI 414 IRQ_TYPE_LEVEL_HIGH>;
++				#address-cells = <1>;
++				#size-cells = <0>;
++				clocks = <&amp_i2c_clk>, <&amp_i2c_clk>;
++				clock-names = "hsi2c", "hsi2c_pclk";
++				pinctrl-names = "default";
++				pinctrl-0 = <&hsi2c31_bus>;
++				status = "okay";
++
++				cs35l41_r: cs35l41@40 {
++				#sound-dai-cells = <1>;
++				compatible = "cirrus,cs35l41";
++				reg = <0x40>;
++				reset-gpios = <&gpb2 5 0>;
++				VA-supply = <&amp_va>;
++				VP-supply = <&amp_vp>;
++				cirrus,boost-peak-milliamp = <4100>;
++				cirrus,boost-ind-nanohenry = <1000>;
++				cirrus,boost-cap-microfarad = <4>;
++				cirrus,gpio2-src-select = <0x4>;
++				cirrus,gpio2-output-enable;
++				cirrus,right-channel-amp;
++			};
++
++			cs35l41_l: cs35l41@41 {
++				#sound-dai-cells = <1>;
++				compatible = "cirrus,cs35l41";
++				reg = <0x41>;
++				reset-gpios = <&gpb2 4 0>;
++				VA-supply = <&amp_va>;
++				VP-supply = <&amp_vp>;
++				cirrus,boost-peak-milliamp = <4100>;
++				cirrus,boost-ind-nanohenry = <1000>;
++				cirrus,boost-cap-microfarad = <4>;
++				cirrus,gpio2-src-select = <0x4>;
++				cirrus,gpio2-output-enable;
++			};
++		};
++		};
++
++		/* Bluetooth: BCM4375 BT over UART1 (0x10840000, ALIVE domain, HW flow
++		 * control). This is the BT side of the BCM4375 combo (WiFi is the PCIe
++		 * side). The bluetooth serdev child drives BT_EN and the wake GPIOs;
++		 * hci_bcm loads the bcm4375B1 patchram (.hcd) from /lib/firmware/brcm. */
++		/* BT UART1 is a USI-serial-v2 block: like the i2c buses it needs the
++		 * exynos-usi wrapper to mux the USI to UART mode and clear its reset,
++		 * else the core does not communicate. USI SFR at uart_base+0xc0; SW_CONF
++		 * is sysreg_peric1 + 0x2000 (usi24, the peric1 UART channel). */
++		usi_bt: usi@108400c0 {
++			compatible = "samsung,exynos850-usi";
++			reg = <0x108400c0 0x20>;
++			ranges;
++			#address-cells = <1>;
++			#size-cells = <1>;
++			clocks = <&bt_uart_clk>, <&bt_uart_clk>;
++			clock-names = "pclk", "ipclk";
++			samsung,sysreg = <&sysreg_peric1 0x1000>;
++			samsung,mode = <1>; /* USI_V2_UART */
++			samsung,clkreq-on;
++			status = "okay";
++
++			bt_uart: serial@10840000 {
++				compatible = "samsung,exynos850-uart";
++				reg = <0x10840000 0xc0>;
++				interrupts = <GIC_SPI 416 IRQ_TYPE_LEVEL_HIGH>;
++				clocks = <&bt_uart_clk>, <&bt_uart_clk>;
++				clock-names = "uart", "clk_uart_baud0";
++				samsung,uart-fifosize = <256>;
++				pinctrl-names = "default";
++				pinctrl-0 = <&uart1_bus_norts>;
++				status = "okay";
++
++				bluetooth {
++					compatible = "brcm,bcm4349-bt";
++					shutdown-gpios = <&gpm16 0 GPIO_ACTIVE_HIGH>;
++					device-wakeup-gpios = <&gpg1 1 GPIO_ACTIVE_HIGH>;
++					host-wakeup-gpios = <&gpa2 3 GPIO_ACTIVE_HIGH>;
++					max-speed = <3000000>;
++				};
++
++			};
++		};
++
++		/* G3D (GPU) power domain. PMU @0x15860000 + 0x2200; downstream calls this
++		 * "pd-embedded_g3d" (status reg +0x2204, mask 0x1). */
++		pd_g3d: power-domain@15862200 {
++			compatible = "samsung,exynos990-pd";
++			reg = <0x15862200 0x20>;
++			#power-domain-cells = <0>;
++			label = "G3D";
++		};
++
++		/* AUD (audio/ABOX) power domain. PMU @0x15860000 + 0x1900; downstream
++		 * "pd-aud" (config reg 0x15861900, status +0x1904, mask 0x1). If the
++		 * PMU cannot power it the exynos-pd poll just times out (no hang) and
++		 * cmu_aud probe fails gracefully. */
++		pd_aud: power-domain@15861900 {
++			compatible = "samsung,exynos990-pd";
++			reg = <0x15861900 0x20>;
++			samsung,need-smc = <0x18e10204>;
++			#power-domain-cells = <0>;
++			label = "AUD";
++		};
++
++		/* Mali-G77 MP11 (Valhall gen1, GPU id 0x9000). Panfrost's model table
++		 * stops at G57 upstream, so we add g77 alongside it. IRQs from the
++		 * downstream DT: JOB=301, MMU=302, GPU=300.
++		 * NOTE: panfrost is built as a MODULE and blacklisted from autoload -
++		 * load it by hand (modprobe panfrost). If the G3D power domain isn't
++		 * really on, touching GPU regs faults the CPU and hangs the phone; with
++		 * autoload off a power-cycle recovers without reflashing. */
++		gpu: gpu@18500000 {
++			compatible = "arm,mali-valhall-jm";
++			reg = <0x18500000 0x5000>;
++			interrupts = <GIC_SPI 301 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 302 IRQ_TYPE_LEVEL_HIGH>,
++				     <GIC_SPI 300 IRQ_TYPE_LEVEL_HIGH>;
++			interrupt-names = "job", "mmu", "gpu";
++			clocks = <&gpu_clk>;
++			clock-names = "core";
++			power-domains = <&pd_g3d>;
++			status = "okay";
++		};
++
++		/* Shared memory window into the APM (Cortex-M) coprocessor. */
++		apm_sram: sram@2039000 {
++			compatible = "mmio-sram";
++			reg = <0x2039000 0x38000>;
++			#address-cells = <1>;
++			#size-cells = <1>;
++			ranges = <0x0 0x2039000 0x38000>;
++		};
++
++		/* AP -> APM doorbell. exynos990 uses INTGR0 (0x08) << 16. */
++		ap2apm_mailbox: mailbox@15900000 {
++			compatible = "samsung,exynos990-mbox";
++			reg = <0x15900000 0x1000>;
++			clocks = <&apm_mbox_pclk>;
++			clock-names = "pclk";
++			interrupts = <GIC_SPI 41 IRQ_TYPE_LEVEL_HIGH>;
++			#mbox-cells = <0>;
++		};
++
+ 		pmu_system_controller: system-controller@11860000 {
+ 			compatible = "samsung,exynos850-pmu", "syscon";
+ 			reg = <0x15860000 0x10000>;
+ 
++			poweroff: syscon-poweroff {
++				compatible = "syscon-poweroff";
++				regmap = <&pmu_system_controller>;
++				offset = <0x030c>; /* PS_HOLD_CONTROL (exynos9830) */
++				mask = <0x100>;    /* PS_HOLD_EN bit8 */
++				value = <0x0>;     /* drive PS_HOLD low -> PMIC cuts power */
++			};
++
+ 			reboot: syscon-reboot {
+ 				compatible = "syscon-reboot";
+ 				regmap = <&pmu_system_controller>;
+@@ -326,3 +868,17 @@ timer {
+ };
+ 
+ #include "exynos990-pinctrl.dtsi"
++
++&gpq0 {
++	/* Statically assert BT UART nRTS on gpq0-2 by driving it low. This
++	 * UART's hardware auto-flow-control does not drive RTS - the
++	 * downstream uses samsung,rts-gpio-control - so mainline never
++	 * asserts it and the BT chip holds its reply. Force RTS low so the
++	 * chip always sends. */
++	bt_rts_hog {
++		gpio-hog;
++		gpios = <2 GPIO_ACTIVE_HIGH>;
++		output-low;
++		line-name = "bt-uart-rts";
++	};
++};
+diff --git a/drivers/clk/samsung/clk-exynos990.c b/drivers/clk/samsung/clk-exynos990.c
+index e63bdc7c4710..0ee0c9d5b98c 100644
+--- a/drivers/clk/samsung/clk-exynos990.c
++++ b/drivers/clk/samsung/clk-exynos990.c
+@@ -11,8 +11,9 @@
+ #include "clk-cpu.h"
+ #include "clk-exynos-arm64.h"
+ 
+-#define CLKS_NR_TOP (CLK_GOUT_CMU_APM_BUS + 1)
++#define CLKS_NR_TOP (CLK_GOUT_CMU_VRA_BUS + 1)
+ #define CLKS_NR_HSI0 (CLK_GOUT_HSI0_XIU_ACLK + 1)
++#define CLKS_NR_AUD (CLK_GOUT_AUD_CMU_PCLK + 1)
+ 
+ /* CMU_TOP (FILL THIS IN)*/	
+ #define PLL_LOCKTIME_PLL_G3D 				0x0000
+@@ -979,7 +980,7 @@ static const struct samsung_gate_clock top_gate_clks[] __initconst = {
+ 	     0),
+ 	GATE(CLK_GOUT_CMU_HSI1_BUS, "gout_cmu_hsi1_bus",
+ 	     "mout_cmu_hsi1_bus", CLK_CON_GAT_GATE_CLKCMU_HSI1_BUS, 21,
+-	     0, 0),
++	     CLK_IGNORE_UNUSED, 0),
+ 	GATE(CLK_GOUT_CMU_HSI1_MMC_CARD, "gout_cmu_hsi1_mmc_card",
+ 	     "mout_cmu_hsi1_mmc_card", CLK_CON_GAT_GATE_CLKCMU_HSI1_MMC_CARD,
+ 	     21, 0, 0),
+@@ -991,7 +992,7 @@ static const struct samsung_gate_clock top_gate_clks[] __initconst = {
+ 	     21, 0, 0),
+ 	GATE(CLK_GOUT_CMU_HSI1_UFS_EMBD, "gout_cmu_hsi1_ufs_embd",
+ 	     "mout_cmu_hsi1_ufs_embd", CLK_CON_GAT_GATE_CLKCMU_HSI1_UFS_EMBD,
+-	     21, 0, 0),
++	     21, CLK_IGNORE_UNUSED, 0),
+ 	GATE(CLK_GOUT_CMU_HSI2_BUS, "gout_cmu_hsi2_bus",
+ 	     "mout_cmu_hsi2_bus", CLK_CON_GAT_GATE_CLKCMU_HSI2_BUS, 21,
+ 	     0, 0),
+@@ -1187,17 +1188,17 @@ static const struct samsung_gate_clock hsi0_gate_clks[] __initconst = {
+ 	     "mout_hsi0_bus_user", 
+ 	     CLK_CON_GAT_GOUT_BLK_HSI0_UID_USB31DRD_IPCLKPORT_ACLK_PHYCTRL, 
+ 	     21, CLK_IGNORE_UNUSED, 0),
+-	GATE(CLK_GOUT_HSI0_USB31DRD_USBDPPHY_SCL_APB, 
++	GATE(CLK_GOUT_HSI0_USB31DRD_BUS_CLK_EARLY, 
+ 	     "gout_hsi0_usb31drd_ipclkport_bus_clk_early", 
+ 	     "mout_hsi0_bus_user", 
+ 	     CLK_CON_GAT_GOUT_BLK_HSI0_UID_USB31DRD_IPCLKPORT_BUS_CLK_EARLY, 
+ 	     21, CLK_IGNORE_UNUSED, 0),
+-	GATE(CLK_GOUT_HSI0_USB31DRD_USBPCS_APB_CLK,
++	GATE(CLK_GOUT_HSI0_USB31DRD_USB31DRD_REF_CLK_40,
+ 	     "gout_hsi0_usb31drd_ipclkport_usb31drd_ref_clk_40", 
+ 	     "mout_hsi0_usb31drd_user",
+ 	     CLK_CON_GAT_GOUT_BLK_HSI0_UID_USB31DRD_IPCLKPORT_I_USB31DRD_REF_CLK_40,
+ 	     21, CLK_IGNORE_UNUSED, 0),
+-	GATE(CLK_GOUT_HSI0_USB31DRD_BUS_CLK_EARLY,
++	GATE(CLK_GOUT_HSI0_USB31DRD_REF_SOC_PLL,
+ 	     "gout_hsi0_usb31drd_ipclkport_i_usbdpphy_ref_soc_pll",
+ 	     "mout_hsi0_usbdp_debug_user",
+ 	     CLK_CON_GAT_GOUT_BLK_HSI0_UID_USB31DRD_IPCLKPORT_I_USBDPPHY_REF_SOC_PLL,
+@@ -1238,6 +1239,128 @@ static const struct samsung_cmu_info hsi0_cmu_info __initconst = {
+ 	.nr_clk_regs = ARRAY_SIZE(hsi0_clk_regs),
+ };
+ 
++/* ---- CMU_AUD ------------------------------------------------------------- */
++
++#define PLL_LOCKTIME_PLL_AUD0					0x0000
++#define PLL_LOCKTIME_PLL_AUD1					0x0004
++#define PLL_CON3_PLL_AUD0					0x010c
++#define PLL_CON3_PLL_AUD1					0x014c
++#define PLL_CON0_MUX_CLKCMU_AUD_CPU_USER			0x0600
++#define CLK_CON_MUX_MUX_CLK_AUD_CNT				0x1000
++#define CLK_CON_MUX_MUX_CLK_AUD_CPU				0x1004
++#define CLK_CON_MUX_MUX_CLK_AUD_UAIF3				0x1018
++#define CLK_CON_DIV_DIV_CLK_AUD_AUDIF				0x1800
++#define CLK_CON_DIV_DIV_CLK_AUD_BUS				0x1804
++#define CLK_CON_DIV_DIV_CLK_AUD_BUSP				0x1808
++#define CLK_CON_DIV_DIV_CLK_AUD_CNT				0x180c
++#define CLK_CON_DIV_DIV_CLK_AUD_PLL				0x1824
++#define CLK_CON_DIV_DIV_CLK_AUD_UAIF3				0x1838
++#define CLK_CON_GAT_AUD_CMU_PCLK				0x2008
++#define CLK_CON_GAT_ABOX_ACLK					0x2010
++#define CLK_CON_GAT_ABOX_BCLK_CNT				0x2018
++#define CLK_CON_GAT_ABOX_BCLK_UAIF3				0x202c
++#define CLK_CON_GAT_SMMU_AUD_S1					0x20b4
++#define CLK_CON_GAT_SYSREG_AUD_PCLK				0x20bc
++
++static const unsigned long aud_clk_regs[] __initconst = {
++	PLL_LOCKTIME_PLL_AUD0,
++	PLL_LOCKTIME_PLL_AUD1,
++	PLL_CON3_PLL_AUD0,
++	PLL_CON3_PLL_AUD1,
++	PLL_CON0_MUX_CLKCMU_AUD_CPU_USER,
++	CLK_CON_MUX_MUX_CLK_AUD_CNT,
++	CLK_CON_MUX_MUX_CLK_AUD_CPU,
++	CLK_CON_MUX_MUX_CLK_AUD_UAIF3,
++	CLK_CON_DIV_DIV_CLK_AUD_AUDIF,
++	CLK_CON_DIV_DIV_CLK_AUD_BUS,
++	CLK_CON_DIV_DIV_CLK_AUD_BUSP,
++	CLK_CON_DIV_DIV_CLK_AUD_CNT,
++	CLK_CON_DIV_DIV_CLK_AUD_PLL,
++	CLK_CON_DIV_DIV_CLK_AUD_UAIF3,
++	CLK_CON_GAT_AUD_CMU_PCLK,
++	CLK_CON_GAT_ABOX_ACLK,
++	CLK_CON_GAT_ABOX_BCLK_CNT,
++	CLK_CON_GAT_ABOX_BCLK_UAIF3,
++	CLK_CON_GAT_SMMU_AUD_S1,
++	CLK_CON_GAT_SYSREG_AUD_PCLK,
++};
++
++/*
++ * The two AUD PLLs are pll_0732x. Like MMC_PLL, we register them without a
++ * rate table (min_ops): the driver enables/reads them using the M/P/S the
++ * bootloader left, which is all the speaker bring-up needs. The fractional K
++ * refinement (~0.27%) is not settable through the mainline 0822x ops and is
++ * irrelevant for a first-sound bring-up.
++ */
++static const struct samsung_pll_clock aud_pll_clks[] __initconst = {
++	PLL(pll_0732x, CLK_FOUT_AUD0_PLL, "fout_aud0_pll", "oscclk",
++	    PLL_LOCKTIME_PLL_AUD0, PLL_CON3_PLL_AUD0, NULL),
++	PLL(pll_0732x, CLK_FOUT_AUD1_PLL, "fout_aud1_pll", "oscclk",
++	    PLL_LOCKTIME_PLL_AUD1, PLL_CON3_PLL_AUD1, NULL),
++};
++
++PNAME(mout_aud_cpu_user_p) = { "oscclk", "dout_cmu_aud_cpu" };
++PNAME(mout_aud_cpu_p) = { "dout_aud_pll", "mout_aud_cpu_user" };
++PNAME(mout_aud_uaif3_p) = { "dout_aud_audif", "ioclk_audiocdclk3",
++			    "fout_aud1_pll", "oscclk" };
++PNAME(mout_aud_cnt_p) = { "dout_aud_audif", "fout_aud1_pll" };
++
++static const struct samsung_mux_clock aud_mux_clks[] __initconst = {
++	MUX(CLK_MOUT_AUD_CPU_USER, "mout_aud_cpu_user", mout_aud_cpu_user_p,
++	    PLL_CON0_MUX_CLKCMU_AUD_CPU_USER, 4, 1),
++	MUX(CLK_MOUT_AUD_CPU, "mout_aud_cpu", mout_aud_cpu_p,
++	    CLK_CON_MUX_MUX_CLK_AUD_CPU, 0, 1),
++	MUX(CLK_MOUT_AUD_UAIF3, "mout_aud_uaif3", mout_aud_uaif3_p,
++	    CLK_CON_MUX_MUX_CLK_AUD_UAIF3, 0, 2),
++	MUX(CLK_MOUT_AUD_CNT, "mout_aud_cnt", mout_aud_cnt_p,
++	    CLK_CON_MUX_MUX_CLK_AUD_CNT, 0, 1),
++};
++
++static const struct samsung_div_clock aud_div_clks[] __initconst = {
++	DIV(CLK_DOUT_AUD_PLL, "dout_aud_pll", "fout_aud0_pll",
++	    CLK_CON_DIV_DIV_CLK_AUD_PLL, 0, 4),
++	DIV(CLK_DOUT_AUD_AUDIF, "dout_aud_audif", "fout_aud0_pll",
++	    CLK_CON_DIV_DIV_CLK_AUD_AUDIF, 0, 9),
++	DIV(CLK_DOUT_AUD_BUS, "dout_aud_bus", "fout_aud0_pll",
++	    CLK_CON_DIV_DIV_CLK_AUD_BUS, 0, 3),
++	DIV(CLK_DOUT_AUD_BUSP, "dout_aud_busp", "dout_aud_bus",
++	    CLK_CON_DIV_DIV_CLK_AUD_BUSP, 0, 2),
++	DIV(CLK_DOUT_AUD_CNT, "dout_aud_cnt", "mout_aud_cnt",
++	    CLK_CON_DIV_DIV_CLK_AUD_CNT, 0, 9),
++	DIV(CLK_DOUT_AUD_UAIF3, "dout_aud_uaif3", "mout_aud_uaif3",
++	    CLK_CON_DIV_DIV_CLK_AUD_UAIF3, 0, 9),
++};
++
++static const struct samsung_gate_clock aud_gate_clks[] __initconst = {
++	GATE(CLK_GOUT_AUD_CMU_PCLK, "gout_aud_cmu_pclk", "dout_aud_bus",
++	     CLK_CON_GAT_AUD_CMU_PCLK, 21, CLK_IGNORE_UNUSED, 0),
++	GATE(CLK_GOUT_AUD_ABOX_ACLK, "gout_aud_abox_aclk", "dout_aud_bus",
++	     CLK_CON_GAT_ABOX_ACLK, 21, CLK_IGNORE_UNUSED, 0),
++	GATE(CLK_GOUT_AUD_ABOX_BCLK_CNT, "gout_aud_abox_bclk_cnt", "dout_aud_cnt",
++	     CLK_CON_GAT_ABOX_BCLK_CNT, 21, CLK_IGNORE_UNUSED, 0),
++	GATE(CLK_GOUT_AUD_ABOX_BCLK_UAIF3, "gout_aud_abox_bclk_uaif3",
++	     "dout_aud_uaif3", CLK_CON_GAT_ABOX_BCLK_UAIF3, 21,
++	     CLK_IGNORE_UNUSED, 0),
++	GATE(CLK_GOUT_AUD_SMMU_S1, "gout_aud_smmu_s1", "dout_aud_bus",
++	     CLK_CON_GAT_SMMU_AUD_S1, 21, CLK_IGNORE_UNUSED, 0),
++	GATE(CLK_GOUT_AUD_SYSREG_PCLK, "gout_aud_sysreg_pclk", "dout_aud_bus",
++	     CLK_CON_GAT_SYSREG_AUD_PCLK, 21, CLK_IGNORE_UNUSED, 0),
++};
++
++static const struct samsung_cmu_info aud_cmu_info __initconst = {
++	.pll_clks = aud_pll_clks,
++	.nr_pll_clks = ARRAY_SIZE(aud_pll_clks),
++	.mux_clks = aud_mux_clks,
++	.nr_mux_clks = ARRAY_SIZE(aud_mux_clks),
++	.div_clks = aud_div_clks,
++	.nr_div_clks = ARRAY_SIZE(aud_div_clks),
++	.gate_clks = aud_gate_clks,
++	.nr_gate_clks = ARRAY_SIZE(aud_gate_clks),
++	.nr_clk_ids = CLKS_NR_AUD,
++	.clk_regs = aud_clk_regs,
++	.nr_clk_regs = ARRAY_SIZE(aud_clk_regs),
++};
++
+ /* ----- platform_driver ----- */
+ 
+ static int __init exynos990_cmu_probe(struct platform_device *pdev)
+@@ -1256,6 +1379,10 @@ static const struct of_device_id exynos990_cmu_of_match[] = {
+ 		.compatible = "samsung,exynos990-cmu-hsi0",
+ 		.data = &hsi0_cmu_info,
+ 	},
++	{
++		.compatible = "samsung,exynos990-cmu-aud",
++		.data = &aud_cmu_info,
++	},
+ 	{ },
+ };
+ 
+diff --git a/drivers/firmware/Kconfig b/drivers/firmware/Kconfig
+index 71d8b26c4103..24edb956831b 100644
+--- a/drivers/firmware/Kconfig
++++ b/drivers/firmware/Kconfig
+@@ -267,6 +267,7 @@ source "drivers/firmware/meson/Kconfig"
+ source "drivers/firmware/microchip/Kconfig"
+ source "drivers/firmware/psci/Kconfig"
+ source "drivers/firmware/qcom/Kconfig"
++source "drivers/firmware/samsung/Kconfig"
+ source "drivers/firmware/smccc/Kconfig"
+ source "drivers/firmware/tegra/Kconfig"
+ source "drivers/firmware/xilinx/Kconfig"
+diff --git a/drivers/firmware/Makefile b/drivers/firmware/Makefile
+index 7a8d486e718f..91efcc868a05 100644
+--- a/drivers/firmware/Makefile
++++ b/drivers/firmware/Makefile
+@@ -33,6 +33,7 @@ obj-y				+= efi/
+ obj-y				+= imx/
+ obj-y				+= psci/
+ obj-y				+= qcom/
++obj-y				+= samsung/
+ obj-y				+= smccc/
+ obj-y				+= tegra/
+ obj-y				+= xilinx/
+diff --git a/drivers/gpu/drm/panfrost/panfrost_features.h b/drivers/gpu/drm/panfrost/panfrost_features.h
+index 7ed0cd3ea2d4..20d78cebf3a6 100644
+--- a/drivers/gpu/drm/panfrost/panfrost_features.h
++++ b/drivers/gpu/drm/panfrost/panfrost_features.h
+@@ -118,6 +118,9 @@ enum panfrost_hw_feature {
+ 	BIT_ULL(HW_FEATURE_IDVS_GROUP_SIZE) | \
+ 	BIT_ULL(HW_FEATURE_CLEAN_ONLY_SAFE))
+ 
++/* Mali-G77 is the same Valhall generation as G57 (Exynos 990). */
++#define hw_features_g77 hw_features_g57
++
+ static inline bool panfrost_has_hw_feature(struct panfrost_device *pfdev,
+ 					   enum panfrost_hw_feature feat)
+ {
+diff --git a/drivers/gpu/drm/panfrost/panfrost_gpu.c b/drivers/gpu/drm/panfrost/panfrost_gpu.c
+index f5abde3866fb..1155a5c17fd4 100644
+--- a/drivers/gpu/drm/panfrost/panfrost_gpu.c
++++ b/drivers/gpu/drm/panfrost/panfrost_gpu.c
+@@ -226,6 +226,11 @@ static const struct panfrost_model gpu_models[] = {
+ 	GPU_MODEL(g31, 0x7003,
+ 		GPU_REV(g31, 1, 0)),
+ 
++	/* Mali-G77 (Valhall gen1) - Exynos 990 / Galaxy S20. */
++	GPU_MODEL(g77, 0x9000,
++		GPU_REV(g77, 0, 0),
++		GPU_REV(g77, 0, 1)),
++
+ 	GPU_MODEL(g57, 0x9001,
+ 		GPU_REV(g57, 0, 0)),
+ 
+diff --git a/drivers/gpu/drm/panfrost/panfrost_issues.h b/drivers/gpu/drm/panfrost/panfrost_issues.h
+index eb60cb83667a..fcb6450d2196 100644
+--- a/drivers/gpu/drm/panfrost/panfrost_issues.h
++++ b/drivers/gpu/drm/panfrost/panfrost_issues.h
+@@ -265,6 +265,11 @@ enum panfrost_hw_issue {
+ #define hw_issues_g57_r0p0 (\
+ 	BIT_ULL(HW_ISSUE_TTRX_3485))
+ 
++#define hw_issues_g77 hw_issues_g57
++
++#define hw_issues_g77_r0p0 hw_issues_g57_r0p0
++#define hw_issues_g77_r0p1 hw_issues_g57_r0p0
++
+ static inline bool panfrost_has_hw_issue(const struct panfrost_device *pfdev,
+ 					 enum panfrost_hw_issue issue)
+ {
+diff --git a/drivers/gpu/drm/tiny/simpledrm.c b/drivers/gpu/drm/tiny/simpledrm.c
+index 3182d32f1b8f..3db6121ff625 100644
+--- a/drivers/gpu/drm/tiny/simpledrm.c
++++ b/drivers/gpu/drm/tiny/simpledrm.c
+@@ -6,6 +6,7 @@
+ #include <linux/minmax.h>
+ #include <linux/of_address.h>
+ #include <linux/platform_data/simplefb.h>
++#include <linux/dma-mapping.h>
+ #include <linux/platform_device.h>
+ #include <linux/pm_domain.h>
+ #include <linux/regulator/consumer.h>
+@@ -1032,6 +1033,22 @@ static int simpledrm_probe(struct platform_device *pdev)
+ 	struct drm_device *dev;
+ 	int ret;
+ 
++	/*
++	 * Platform devices default to a 32-bit DMA mask. On systems with more
++	 * than 4GB of RAM, buffers imported from a render-only GPU (e.g.
++	 * panfrost) are allocated above 4GB and every import gets bounced
++	 * through the swiotlb, which cannot serve mappings larger than
++	 * IO_TLB_SEGSIZE (256K). A full 1440x3200x4 framebuffer is ~18MB, so
++	 * the import always fails with "swiotlb buffer is full" and the
++	 * compositor sees allocation failures / SIGBUS.
++	 * Advertise 64-bit addressing so these buffers are mapped directly.
++	 */
++	ret = dma_set_mask_and_coherent(&pdev->dev, DMA_BIT_MASK(64));
++	if (ret)
++		dev_warn(&pdev->dev,
++			 "64-bit DMA mask unavailable (%d), large buffer imports may bounce through swiotlb\n",
++			 ret);
++
+ 	sdev = simpledrm_device_create(&simpledrm_driver, pdev);
+ 	if (IS_ERR(sdev))
+ 		return PTR_ERR(sdev);
+diff --git a/drivers/mailbox/Kconfig b/drivers/mailbox/Kconfig
+index 6fb995778636..831751e0ef46 100644
+--- a/drivers/mailbox/Kconfig
++++ b/drivers/mailbox/Kconfig
+@@ -36,6 +36,12 @@ config ARM_MHU_V3
+ 	  that provides different means of transports: supported extensions
+ 	  will be discovered and possibly managed at probe-time.
+ 
++config EXYNOS_MBOX
++	tristate "Exynos Mailbox"
++	depends on ARCH_EXYNOS || COMPILE_TEST
++	help
++	  Samsung Exynos Mailbox controller driver (ACPM doorbell).
++
+ config IMX_MBOX
+ 	tristate "i.MX Mailbox"
+ 	depends on ARCH_MXC || COMPILE_TEST
+diff --git a/drivers/mailbox/Makefile b/drivers/mailbox/Makefile
+index 3c3c27d54c13..f42229191a86 100644
+--- a/drivers/mailbox/Makefile
++++ b/drivers/mailbox/Makefile
+@@ -64,3 +64,4 @@ obj-$(CONFIG_SPRD_MBOX)		+= sprd-mailbox.o
+ obj-$(CONFIG_QCOM_CPUCP_MBOX)	+= qcom-cpucp-mbox.o
+ 
+ obj-$(CONFIG_QCOM_IPCC)		+= qcom-ipcc.o
++obj-$(CONFIG_EXYNOS_MBOX)	+= exynos-mailbox.o
+diff --git a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/Makefile b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/Makefile
+index e5ca0f511822..508541882761 100644
+--- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/Makefile
++++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/Makefile
+@@ -39,7 +39,8 @@ brcmfmac-$(CONFIG_BRCMFMAC_SDIO) += \
+ brcmfmac-$(CONFIG_BRCMFMAC_USB) += \
+ 		usb.o
+ brcmfmac-$(CONFIG_BRCMFMAC_PCIE) += \
+-		pcie.o
++		pcie.o \
++		s2mpu.o
+ brcmfmac-$(CONFIG_BRCMDBG) += \
+ 		debug.o
+ brcmfmac-$(CONFIG_BRCM_TRACING) += \
+diff --git a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/bus.h b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/bus.h
+index fe31051a9e11..acd13d12a0e6 100644
+--- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/bus.h
++++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/bus.h
+@@ -332,6 +332,7 @@ static inline int brcmf_usb_register(void) { return 0; }
+ #endif
+ 
+ #ifdef CONFIG_BRCMFMAC_PCIE
++#include "s2mpu.h"
+ void brcmf_pcie_exit(void);
+ int brcmf_pcie_register(void);
+ #else
+diff --git a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/chip.c b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/chip.c
+index 2ef92ef25517..9da066092d08 100644
+--- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/chip.c
++++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/chip.c
+@@ -738,6 +738,7 @@ static u32 brcmf_chip_tcm_rambase(struct brcmf_chip_priv *ci)
+ 	case BRCM_CC_4364_CHIP_ID:
+ 	case CY_CC_4373_CHIP_ID:
+ 		return 0x160000;
++	case BRCM_CC_4375_CHIP_ID:
+ 	case CY_CC_43752_CHIP_ID:
+ 	case BRCM_CC_4377_CHIP_ID:
+ 		return 0x170000;
+diff --git a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/pcie.c b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/pcie.c
+index e4395b1f8c11..fe28c62406fc 100644
+--- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/pcie.c
++++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/pcie.c
+@@ -66,6 +66,7 @@ BRCMF_FW_DEF(4365C, "brcmfmac4365c-pcie");
+ BRCMF_FW_DEF(4366B, "brcmfmac4366b-pcie");
+ BRCMF_FW_DEF(4366C, "brcmfmac4366c-pcie");
+ BRCMF_FW_DEF(4371, "brcmfmac4371-pcie");
++BRCMF_FW_CLM_DEF(4375, "brcmfmac4375-pcie");
+ BRCMF_FW_CLM_DEF(43752, "brcmfmac43752-pcie");
+ BRCMF_FW_CLM_DEF(4377B3, "brcmfmac4377b3-pcie");
+ BRCMF_FW_CLM_DEF(4378B1, "brcmfmac4378b1-pcie");
+@@ -105,6 +106,7 @@ static const struct brcmf_firmware_mapping brcmf_pcie_fwnames[] = {
+ 	BRCMF_FW_ENTRY(BRCM_CC_43664_CHIP_ID, 0xFFFFFFF0, 4366C),
+ 	BRCMF_FW_ENTRY(BRCM_CC_43666_CHIP_ID, 0xFFFFFFF0, 4366C),
+ 	BRCMF_FW_ENTRY(BRCM_CC_4371_CHIP_ID, 0xFFFFFFFF, 4371),
++	BRCMF_FW_ENTRY(BRCM_CC_4375_CHIP_ID, 0xFFFFFFFF, 4375),
+ 	BRCMF_FW_ENTRY(BRCM_CC_43752_CHIP_ID, 0xFFFFFFFF, 43752),
+ 	BRCMF_FW_ENTRY(BRCM_CC_4377_CHIP_ID, 0xFFFFFFFF, 4377B3), /* revision ID 4 */
+ 	BRCMF_FW_ENTRY(BRCM_CC_4378_CHIP_ID, 0x0000000F, 4378B1), /* revision ID 3 */
+@@ -970,7 +972,17 @@ static int brcmf_pcie_request_irq(struct brcmf_pciedev_info *devinfo)
+ 
+ 	brcmf_dbg(PCIE, "Enter\n");
+ 
+-	pci_enable_msi(pdev);
++	/*
++	 * Samsung's Exynos9830/990 Wi-Fi DT deliberately sets use-msi=false
++	 * for the BCM4375 host-v0 controller.  Keep this endpoint on its
++	 * wired legacy INTA instead of accepting the generic DWC MSI domain;
++	 * the latter needs an S2MPU-authorized MSI target that the stock
++	 * platform never uses.
++	 */
++	if (pdev->device == BRCM_PCIE_4375_DEVICE_ID)
++		dev_info(&pdev->dev, "BCM4375 using platform legacy INTx\n");
++	else
++		pci_enable_msi(pdev);
+ 	if (request_threaded_irq(pdev->irq, brcmf_pcie_quick_check_isr,
+ 				 brcmf_pcie_isr_thread, IRQF_SHARED,
+ 				 "brcmf_pcie_intr", devinfo)) {
+@@ -1656,6 +1668,26 @@ brcmf_pcie_init_share_ram_info(struct brcmf_pciedev_info *devinfo,
+ 	addr = sharedram_addr + BRCMF_SHARED_RING_INFO_ADDR_OFFSET;
+ 	shared->ring_info_addr = brcmf_pcie_read_tcm32(devinfo, addr);
+ 
++	/* z3s WiFi fix: mainline brcmfmac never advertises host capabilities
++	 * to the dongle. Rev>=6 firmware (BCM4375 is rev7) withholds async
++	 * FW->host delivery (fw events + RX completions) until the host writes
++	 * host_cap. Mirror vendor bcmdhd dhd_set_host_cap() for mainline's
++	 * feature set: active_ipc_version | HOSTRDY | DS_NO_OOB_DW |
++	 * EXTENDED_TRAP_DATA | UR_FW_NO_TRAP. host_cap lives at shared+84
++	 * (flags2 @80, host_cap @84 in pciedev_shared_t). */
++	if (shared->version >= 6) {
++		u32 host_cap = shared->version |
++			       0x00000400 |	/* HOSTCAP_H2D_ENABLE_HOSTRDY */
++			       0x00001000 |	/* HOSTCAP_DS_NO_OOB_DW */
++			       0x00020000 |	/* HOSTCAP_EXTENDED_TRAP_DATA */
++			       0x00800000;	/* HOSTCAP_UR_FW_NO_TRAP */
++
++		brcmf_pcie_write_tcm32(devinfo, sharedram_addr + 84, host_cap);
++		dev_info(&devinfo->pdev->dev,
++			 "z3s: wrote host_cap=%#010x at shared+84 (ipc v%u)\n",
++			 host_cap, shared->version);
++	}
++
+ 	brcmf_dbg(PCIE, "max rx buf post %d, rx dataoffset %d\n",
+ 		  shared->max_rxbufpost, shared->rx_dataoffset);
+ 
+@@ -2733,6 +2765,7 @@ static const struct pci_device_id brcmf_pcie_devid_table[] = {
+ 	BRCMF_PCIE_DEVICE(BRCM_PCIE_4366_5G_DEVICE_ID, BCA),
+ 	BRCMF_PCIE_DEVICE(BRCM_PCIE_4371_DEVICE_ID, WCC),
+ 	BRCMF_PCIE_DEVICE(BRCM_PCIE_43596_DEVICE_ID, CYW),
++	BRCMF_PCIE_DEVICE(BRCM_PCIE_4375_DEVICE_ID, WCC_SEED),
+ 	BRCMF_PCIE_DEVICE(BRCM_PCIE_4377_DEVICE_ID, WCC_SEED),
+ 	BRCMF_PCIE_DEVICE(BRCM_PCIE_4378_DEVICE_ID, WCC_SEED),
+ 	BRCMF_PCIE_DEVICE(BRCM_PCIE_4387_DEVICE_ID, WCC_SEED),
+diff --git a/drivers/net/wireless/broadcom/brcm80211/include/brcm_hw_ids.h b/drivers/net/wireless/broadcom/brcm80211/include/brcm_hw_ids.h
+index c1e22c589d85..32f9def9f00f 100644
+--- a/drivers/net/wireless/broadcom/brcm80211/include/brcm_hw_ids.h
++++ b/drivers/net/wireless/broadcom/brcm80211/include/brcm_hw_ids.h
+@@ -52,6 +52,7 @@
+ #define BRCM_CC_43664_CHIP_ID		43664
+ #define BRCM_CC_43666_CHIP_ID		43666
+ #define BRCM_CC_4371_CHIP_ID		0x4371
++#define BRCM_CC_4375_CHIP_ID		0x4375
+ #define BRCM_CC_43752_CHIP_ID		43752
+ #define BRCM_CC_4377_CHIP_ID		0x4377
+ #define BRCM_CC_4378_CHIP_ID		0x4378
+@@ -95,6 +96,7 @@
+ #define BRCM_PCIE_4366_5G_DEVICE_ID	0x43c5
+ #define BRCM_PCIE_4371_DEVICE_ID	0x440d
+ #define BRCM_PCIE_43596_DEVICE_ID	0x4415
++#define BRCM_PCIE_4375_DEVICE_ID	0x4475
+ #define BRCM_PCIE_43752_DEVICE_ID	0x449d
+ #define BRCM_PCIE_4377_DEVICE_ID	0x4488
+ #define BRCM_PCIE_4378_DEVICE_ID	0x4425
+diff --git a/drivers/pci/controller/dwc/pci-exynos.c b/drivers/pci/controller/dwc/pci-exynos.c
+index 6a830166d37f..92524d21de7c 100644
+--- a/drivers/pci/controller/dwc/pci-exynos.c
++++ b/drivers/pci/controller/dwc/pci-exynos.c
+@@ -11,6 +11,7 @@
+ 
+ #include <linux/clk.h>
+ #include <linux/delay.h>
++#include <linux/gpio/consumer.h>
+ #include <linux/interrupt.h>
+ #include <linux/kernel.h>
+ #include <linux/init.h>
+@@ -20,6 +21,8 @@
+ #include <linux/regulator/consumer.h>
+ #include <linux/mod_devicetable.h>
+ #include <linux/module.h>
++#include <linux/mfd/syscon.h>
++#include <linux/regmap.h>
+ 
+ #include "pcie-designware.h"
+ 
+@@ -54,11 +57,131 @@
+ struct exynos_pcie {
+ 	struct dw_pcie			pci;
+ 	void __iomem			*elbi_base;
++	void __iomem			*phy_base;
++	void __iomem			*pcs_base;
++	void __iomem			*cmu_base;
++	struct regmap			*sysreg;
++	struct regmap			*pmu;
+ 	struct clk_bulk_data		*clks;
+ 	struct phy			*phy;
++	struct gpio_desc		*perst;
++	bool				is_exynos990;
+ 	struct regulator_bulk_data	supplies[2];
+ };
+ 
++/* Exynos9830/990 HSI1 CMU local gates used by the Gen2 x1 controller. */
++#define HSI1_PCIE_MUX_USER		0x0620
++#define HSI1_PCIE_REF_GATE		0x2000
++#define HSI1_PCIE_DBI_GATE		0x2024
++#define HSI1_PCIE_PHY_APB_GATE		0x2028
++#define HSI1_PCIE_MSTR_GATE		0x202c
++#define HSI1_PCIE_CTRL_APB_GATE		0x2030
++#define HSI1_PCIE_PCS_APB_GATE		0x2034
++#define HSI1_PCIE_SLV_GATE		0x2038
++#define EXYNOS990_CLK_GATE_ENABLE	BIT(21)
++#define EXYNOS990_PCIE_PHY_CONTROL	0x0718
++#define EXYNOS990_PCIE_SOFT_CORE_RESET	0x01d0
++#define EXYNOS990_PCIE_QCH_SEL		0x02c8
++
++static void exynos990_hsi1_gate(struct exynos_pcie *ep, u32 reg)
++{
++	u32 val = readl(ep->cmu_base + reg);
++
++	writel(val | EXYNOS990_CLK_GATE_ENABLE, ep->cmu_base + reg);
++}
++
++static void exynos990_pcie_enable_clocks(struct exynos_pcie *ep)
++{
++	u32 val;
++
++	/* Select the CLKCMU_HSI1_PCIE parent and ungate every Gen2 path. */
++	val = readl(ep->cmu_base + HSI1_PCIE_MUX_USER);
++	writel(val | BIT(4), ep->cmu_base + HSI1_PCIE_MUX_USER);
++	exynos990_hsi1_gate(ep, HSI1_PCIE_REF_GATE);
++	exynos990_hsi1_gate(ep, HSI1_PCIE_DBI_GATE);
++	exynos990_hsi1_gate(ep, HSI1_PCIE_PHY_APB_GATE);
++	exynos990_hsi1_gate(ep, HSI1_PCIE_MSTR_GATE);
++	exynos990_hsi1_gate(ep, HSI1_PCIE_CTRL_APB_GATE);
++	exynos990_hsi1_gate(ep, HSI1_PCIE_PCS_APB_GATE);
++	exynos990_hsi1_gate(ep, HSI1_PCIE_SLV_GATE);
++}
++
++static void exynos990_pcie_phy_init(struct exynos_pcie *ep)
++{
++	static const u32 cmn[] = {
++		0x01, 0xe1, 0x05, 0x00, 0x88, 0x88, 0x88, 0x0c,
++		0x71, 0x45, 0x65, 0x24, 0x33, 0x18, 0xe3, 0xfc,
++		0xd8, 0x05, 0xe6, 0x80, 0x00, 0x00, 0x00, 0x00,
++		0x60, 0x11, 0x00, 0xa0, 0x05, 0x04, 0x18, 0x88,
++		0xc0, 0xff, 0x9b, 0x52, 0x22, 0x30, 0x4f, 0xdc,
++		0x40, 0x00, 0x00, 0x00, 0x00, 0x0b, 0x00, 0x80,
++	};
++	static const u32 trsv[] = {
++		0x31, 0x40, 0x37, 0x99, 0x85, 0x00, 0xc0, 0xff,
++		0xff, 0x3f, 0x8c, 0xc8, 0x02, 0x01, 0x88, 0x80,
++		0x06, 0x90, 0x6c, 0x66, 0x09, 0x61, 0x42, 0x44,
++		0xc6, 0x50, 0x0a, 0x33, 0x58, 0xe7, 0x20, 0x22,
++		0x80, 0x38, 0x05, 0x85, 0x00, 0x00, 0x00, 0x7e,
++		0x00, 0x00, 0x55, 0x15, 0xac, 0xaa, 0x3e, 0x00,
++		0x00, 0x00, 0x20, 0x3f, 0x00, 0x03, 0x40, 0x00,
++		0x10, 0x07, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00,
++		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40,
++		0x05, 0x85, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00,
++	};
++	u32 val;
++	int i;
++
++	/* PHY power and lane-0 routing, copied from Samsung's Exynos9830 BSP. */
++	regmap_update_bits(ep->pmu, EXYNOS990_PCIE_PHY_CONTROL, BIT(0), BIT(0));
++	regmap_read(ep->sysreg, 0, &val);
++	regmap_write(ep->sysreg, 0, val | BIT(1));
++	regmap_read(ep->sysreg, 0xc, &val);
++	val &= ~GENMASK(7, 2);
++	val |= 0x3 << 2;
++	val &= ~BIT(1);
++	val |= BIT(12);
++	regmap_write(ep->sysreg, 0xc, val);
++
++	/* BCM4375 PCS global reset. */
++	writel(1, ep->elbi_base + 0x288);
++	udelay(10);
++	writel(0, ep->elbi_base + 0x288);
++	udelay(10);
++	writel(1, ep->elbi_base + 0x288);
++	udelay(10);
++
++	for (i = 0; i < ARRAY_SIZE(cmn); i++)
++		writel(cmn[i], ep->phy_base + i * 4);
++	for (i = 0; i < ARRAY_SIZE(trsv); i++)
++		writel(trsv[i], ep->phy_base + (0x30 + i) * 4);
++
++	writel(0x70, ep->pcs_base + 0xf8);
++	writel(0x87, ep->pcs_base + 0x100);
++	writel(0x50, ep->pcs_base + 0x104);
++	val = readl(ep->pcs_base + 0x0c);
++	writel((val & ~BIT(1)) | BIT(4), ep->pcs_base + 0x0c);
++
++	/* MAC, common PHY and CDR reset sequence for Broadcom Wi-Fi. */
++	writel(1, ep->elbi_base + 0x290);
++	udelay(10);
++	writel(0, ep->elbi_base + 0x290);
++	udelay(10);
++	writel(1, ep->elbi_base + 0x290);
++	udelay(10);
++	writel(1, ep->elbi_base + 0x28c);
++	udelay(10);
++	writel(0, ep->elbi_base + 0x28c);
++	udelay(10);
++	writel(1, ep->elbi_base + 0x28c);
++	udelay(100);
++	val = readl(ep->pcs_base + 0xd0);
++	writel(val | (0x3 << 6), ep->pcs_base + 0xd0);
++	udelay(20);
++	val = readl(ep->pcs_base + 0xd0) & ~(0x3 << 6);
++	writel(val | (0x2 << 6), ep->pcs_base + 0xd0);
++	writel(val, ep->pcs_base + 0xd0);
++}
++
+ static void exynos_pcie_writel(void __iomem *base, u32 val, u32 reg)
+ {
+ 	writel(val, base + reg);
+@@ -123,6 +246,12 @@ static int exynos_pcie_start_link(struct dw_pcie *pci)
+ 	struct exynos_pcie *ep = to_exynos_pcie(pci);
+ 	u32 val;
+ 
++	if (ep->is_exynos990) {
++		/* Keep PERST asserted during PHY setup, then meet BCM's delay. */
++		gpiod_set_value_cansleep(ep->perst, 0);
++		usleep_range(18000, 20000);
++	}
++
+ 	val = exynos_pcie_readl(ep->elbi_base, PCIE_SW_WAKE);
+ 	val &= ~PCIE_BUS_EN;
+ 	exynos_pcie_writel(ep->elbi_base, val, PCIE_SW_WAKE);
+@@ -214,6 +343,11 @@ static int exynos_pcie_link_up(struct dw_pcie *pci)
+ 	struct exynos_pcie *ep = to_exynos_pcie(pci);
+ 	u32 val = exynos_pcie_readl(ep->elbi_base, PCIE_ELBI_RDLH_LINKUP);
+ 
++	if (ep->is_exynos990) {
++		val &= 0x1f;
++		return val >= 0x0d && val <= 0x14;
++	}
++
+ 	return (val & PCIE_ELBI_XMLH_LINKUP);
+ }
+ 
+@@ -224,6 +358,22 @@ static int exynos_pcie_host_init(struct dw_pcie_rp *pp)
+ 
+ 	pp->bridge->ops = &exynos_pci_ops;
+ 
++	if (ep->is_exynos990) {
++		gpiod_set_value_cansleep(ep->perst, 1);
++		exynos990_pcie_enable_clocks(ep);
++		exynos990_pcie_phy_init(ep);
++		/* Samsung establishes a clean DWC core after PHY calibration. */
++		writel(0, ep->elbi_base + EXYNOS990_PCIE_SOFT_CORE_RESET);
++		udelay(20);
++		writel(1, ep->elbi_base + EXYNOS990_PCIE_SOFT_CORE_RESET);
++		/* Keep AXI/APB/PMU clocks ungated during initial link training. */
++		writel(readl(ep->elbi_base + EXYNOS990_PCIE_QCH_SEL) &
++		       ~GENMASK(11, 0),
++		       ep->elbi_base + EXYNOS990_PCIE_QCH_SEL);
++		exynos_pcie_enable_irq_pulse(ep);
++		return 0;
++	}
++
+ 	exynos_pcie_assert_core_reset(ep);
+ 
+ 	phy_init(ep->phy);
+@@ -290,10 +440,8 @@ static int exynos_pcie_probe(struct platform_device *pdev)
+ 
+ 	ep->pci.dev = dev;
+ 	ep->pci.ops = &dw_pcie_ops;
+-
+-	ep->phy = devm_of_phy_get(dev, np, NULL);
+-	if (IS_ERR(ep->phy))
+-		return PTR_ERR(ep->phy);
++	ep->is_exynos990 = of_device_is_compatible(np,
++						   "samsung,exynos990-pcie");
+ 
+ 	/* External Local Bus interface (ELBI) registers */
+ 	ep->elbi_base = devm_platform_ioremap_resource_byname(pdev, "elbi");
+@@ -304,6 +452,38 @@ static int exynos_pcie_probe(struct platform_device *pdev)
+ 	if (ret < 0)
+ 		return ret;
+ 
++	if (ep->is_exynos990) {
++		ep->phy_base =
++			devm_platform_ioremap_resource_byname(pdev, "phy");
++		if (IS_ERR(ep->phy_base))
++			return PTR_ERR(ep->phy_base);
++		ep->pcs_base =
++			devm_platform_ioremap_resource_byname(pdev, "pcs");
++		if (IS_ERR(ep->pcs_base))
++			return PTR_ERR(ep->pcs_base);
++		ep->sysreg = syscon_regmap_lookup_by_phandle(np,
++							    "samsung,sysreg");
++		if (IS_ERR(ep->sysreg))
++			return PTR_ERR(ep->sysreg);
++		ep->cmu_base =
++			devm_platform_ioremap_resource_byname(pdev, "cmu");
++		if (IS_ERR(ep->cmu_base))
++			return PTR_ERR(ep->cmu_base);
++		ep->pmu = syscon_regmap_lookup_by_phandle(np, "samsung,pmu");
++		if (IS_ERR(ep->pmu))
++			return PTR_ERR(ep->pmu);
++		ep->perst = devm_gpiod_get(dev, "reset", GPIOD_OUT_HIGH);
++		if (IS_ERR(ep->perst))
++			return dev_err_probe(dev, PTR_ERR(ep->perst),
++					     "failed to get PERST GPIO\n");
++		platform_set_drvdata(pdev, ep);
++		return exynos_add_pcie_port(ep, pdev);
++	}
++
++	ep->phy = devm_of_phy_get(dev, np, NULL);
++	if (IS_ERR(ep->phy))
++		return PTR_ERR(ep->phy);
++
+ 	ep->supplies[0].supply = "vdd18";
+ 	ep->supplies[1].supply = "vdd10";
+ 	ret = devm_regulator_bulk_get(dev, ARRAY_SIZE(ep->supplies),
+@@ -378,6 +558,7 @@ static const struct dev_pm_ops exynos_pcie_pm_ops = {
+ 
+ static const struct of_device_id exynos_pcie_of_match[] = {
+ 	{ .compatible = "samsung,exynos5433-pcie", },
++	{ .compatible = "samsung,exynos990-pcie", },
+ 	{ },
+ };
+ 
+diff --git a/drivers/phy/samsung/Makefile b/drivers/phy/samsung/Makefile
+index fea1f96d0e43..fd2f3c5ae339 100644
+--- a/drivers/phy/samsung/Makefile
++++ b/drivers/phy/samsung/Makefile
+@@ -7,6 +7,7 @@ phy-exynos-ufs-y			+= phy-gs101-ufs.o
+ phy-exynos-ufs-y			+= phy-samsung-ufs.o
+ phy-exynos-ufs-y			+= phy-exynos7-ufs.o
+ phy-exynos-ufs-y			+= phy-exynosautov9-ufs.o
++phy-exynos-ufs-y			+= phy-exynos990-ufs.o
+ phy-exynos-ufs-y			+= phy-fsd-ufs.o
+ obj-$(CONFIG_PHY_SAMSUNG_USB2)		+= phy-exynos-usb2.o
+ phy-exynos-usb2-y			+= phy-samsung-usb2.o
+diff --git a/drivers/phy/samsung/phy-samsung-ufs.c b/drivers/phy/samsung/phy-samsung-ufs.c
+index 6c5d41552649..830969ed0cb3 100644
+--- a/drivers/phy/samsung/phy-samsung-ufs.c
++++ b/drivers/phy/samsung/phy-samsung-ufs.c
+@@ -323,6 +323,9 @@ static const struct of_device_id samsung_ufs_phy_match[] = {
+ 	}, {
+ 		.compatible = "samsung,exynosautov9-ufs-phy",
+ 		.data = &exynosautov9_ufs_phy,
++	}, {
++		.compatible = "samsung,exynos990-ufs-phy",
++		.data = &exynos990_ufs_phy,
+ 	}, {
+ 		.compatible = "tesla,fsd-ufs-phy",
+ 		.data = &fsd_ufs_phy,
+diff --git a/drivers/phy/samsung/phy-samsung-ufs.h b/drivers/phy/samsung/phy-samsung-ufs.h
+index 9b7deef6e10f..78abaa112692 100644
+--- a/drivers/phy/samsung/phy-samsung-ufs.h
++++ b/drivers/phy/samsung/phy-samsung-ufs.h
+@@ -146,6 +146,7 @@ int samsung_ufs_phy_wait_for_lock_acq(struct phy *phy, u8 lane);
+ 
+ extern const struct samsung_ufs_phy_drvdata exynos7_ufs_phy;
+ extern const struct samsung_ufs_phy_drvdata exynosautov9_ufs_phy;
++extern const struct samsung_ufs_phy_drvdata exynos990_ufs_phy;
+ extern const struct samsung_ufs_phy_drvdata fsd_ufs_phy;
+ extern const struct samsung_ufs_phy_drvdata tensor_gs101_ufs_phy;
+ 
+diff --git a/drivers/pmdomain/samsung/exynos-pm-domains.c b/drivers/pmdomain/samsung/exynos-pm-domains.c
+index 9b502e8751d1..99cb3cb2b363 100644
+--- a/drivers/pmdomain/samsung/exynos-pm-domains.c
++++ b/drivers/pmdomain/samsung/exynos-pm-domains.c
+@@ -18,6 +18,12 @@
+ #include <linux/of.h>
+ #include <linux/of_address.h>
+ #include <linux/pm_runtime.h>
++#include <linux/arm-smccc.h>
++
++#define SMC_CMD_PREPARE_PD_ONOFF	0x82000410
++#define EXYNOS_GET_IN_PD_DOWN		0
++#define EXYNOS_WAKEUP_PD_DOWN		1
++#define RUNTIME_PM_TZPC_GROUP		2
+ 
+ struct exynos_pm_domain_config {
+ 	/* Value for LOCAL_PWR_CFG and STATUS fields for each domain */
+@@ -31,8 +37,27 @@ struct exynos_pm_domain {
+ 	void __iomem *base;
+ 	struct generic_pm_domain pd;
+ 	u32 local_pwr_cfg;
++	u32 need_smc;
+ };
+ 
++static int exynos_pd_tzpc(struct exynos_pm_domain *pd, bool power_on)
++{
++	struct arm_smccc_res res;
++
++	if (!pd->need_smc)
++		return 0;
++
++	arm_smccc_smc(SMC_CMD_PREPARE_PD_ONOFF,
++		      power_on ? EXYNOS_WAKEUP_PD_DOWN : EXYNOS_GET_IN_PD_DOWN,
++		      pd->need_smc, RUNTIME_PM_TZPC_GROUP,
++		      0, 0, 0, 0, &res);
++	if (res.a0)
++		pr_err("Power domain %s TZPC %s failed: %#lx\n",
++		       pd->pd.name, power_on ? "restore" : "save", res.a0);
++
++	return (int)res.a0;
++}
++
+ static int exynos_pd_power(struct generic_pm_domain *domain, bool power_on)
+ {
+ 	struct exynos_pm_domain *pd;
+@@ -43,6 +68,14 @@ static int exynos_pd_power(struct generic_pm_domain *domain, bool power_on)
+ 	pd = container_of(domain, struct exynos_pm_domain, pd);
+ 	base = pd->base;
+ 
++	/* Samsung's vendor sequence saves TrustZone state before power-off. */
++	if (!power_on) {
++		int ret = exynos_pd_tzpc(pd, false);
++
++		if (ret)
++			return ret;
++	}
++
+ 	pwr = power_on ? pd->local_pwr_cfg : 0;
+ 	writel_relaxed(pwr, base);
+ 
+@@ -60,6 +93,10 @@ static int exynos_pd_power(struct generic_pm_domain *domain, bool power_on)
+ 		usleep_range(80, 100);
+ 	}
+ 
++	/* Restore the saved DTZPC state immediately after the domain is on. */
++	if (power_on)
++		return exynos_pd_tzpc(pd, true);
++
+ 	return 0;
+ }
+ 
+@@ -81,7 +118,17 @@ static const struct exynos_pm_domain_config exynos5433_cfg = {
+ 	.local_pwr_cfg		= 0xf,
+ };
+ 
++/* Exynos 990: the G3D (GPU) domain reports power state in bit 0 only.
++ * Polling for the 3-bit 0x7 mask never matches and the enable times out. */
++static const struct exynos_pm_domain_config exynos990_cfg = {
++	.local_pwr_cfg		= 0x1,
++};
++
+ static const struct of_device_id exynos_pm_domain_of_match[] = {
++	{
++		.compatible = "samsung,exynos990-pd",
++		.data = &exynos990_cfg,
++	},
+ 	{
+ 		.compatible = "samsung,exynos4210-pd",
+ 		.data = &exynos4210_cfg,
+@@ -128,6 +175,7 @@ static int exynos_pd_probe(struct platform_device *pdev)
+ 	pd->pd.power_off = exynos_pd_power_off;
+ 	pd->pd.power_on = exynos_pd_power_on;
+ 	pd->local_pwr_cfg = pm_domain_cfg->local_pwr_cfg;
++	of_property_read_u32(np, "samsung,need-smc", &pd->need_smc);
+ 
+ 	on = readl_relaxed(pd->base + 0x4) & pd->local_pwr_cfg;
+ 
+diff --git a/drivers/power/reset/syscon-poweroff.c b/drivers/power/reset/syscon-poweroff.c
+index 203936f4c544..7949a2defafe 100644
+--- a/drivers/power/reset/syscon-poweroff.c
++++ b/drivers/power/reset/syscon-poweroff.c
+@@ -79,7 +79,7 @@ static int syscon_poweroff_probe(struct platform_device *pdev)
+ 
+ 	return devm_register_sys_off_handler(&pdev->dev,
+ 					     SYS_OFF_MODE_POWER_OFF,
+-					     SYS_OFF_PRIO_DEFAULT,
++					     SYS_OFF_PRIO_HIGH, /* PSCI SYSTEM_OFF hangs on S-Boot; win over it */
+ 					     syscon_poweroff, data);
+ }
+ 
+diff --git a/drivers/power/supply/Kconfig b/drivers/power/supply/Kconfig
+index 9f2eef6787f7..1c1be2cbed57 100644
+--- a/drivers/power/supply/Kconfig
++++ b/drivers/power/supply/Kconfig
+@@ -396,6 +396,13 @@ config BATTERY_MAX17040
+ 
+ 	  Driver can be build as a module (max17040_battery).
+ 
++config CHARGER_MAX77705
++	tristate "Maxim MAX77705 battery charger driver"
++	depends on I2C
++	select REGMAP_I2C
++	help
++	  Say Y to enable support for the Maxim MAX77705 battery charger.
++
+ config BATTERY_MAX17042
+ 	tristate "Maxim MAX17042/17047/17050/8997/8966 family Fuel Gauge"
+ 	depends on I2C
+diff --git a/drivers/power/supply/Makefile b/drivers/power/supply/Makefile
+index 59c4a9f40d28..1d8c39ba8a62 100644
+--- a/drivers/power/supply/Makefile
++++ b/drivers/power/supply/Makefile
+@@ -118,3 +118,4 @@ obj-$(CONFIG_CHARGER_SURFACE)	+= surface_charger.o
+ obj-$(CONFIG_BATTERY_UG3105)	+= ug3105_battery.o
+ obj-$(CONFIG_CHARGER_QCOM_SMB2)	+= qcom_pmi8998_charger.o
+ obj-$(CONFIG_FUEL_GAUGE_MM8013)	+= mm8013.o
++obj-$(CONFIG_CHARGER_MAX77705)	+= max77705_charger.o
+diff --git a/drivers/power/supply/power_supply_sysfs.c b/drivers/power/supply/power_supply_sysfs.c
+index 571de43fcca9..03ddd8a56efb 100644
+--- a/drivers/power/supply/power_supply_sysfs.c
++++ b/drivers/power/supply/power_supply_sysfs.c
+@@ -109,6 +109,7 @@ static const char * const POWER_SUPPLY_HEALTH_TEXT[] = {
+ 	[POWER_SUPPLY_HEALTH_COOL]		    = "Cool",
+ 	[POWER_SUPPLY_HEALTH_HOT]		    = "Hot",
+ 	[POWER_SUPPLY_HEALTH_NO_BATTERY]	    = "No battery",
++	[POWER_SUPPLY_HEALTH_UNDERVOLTAGE]	    = "Under voltage",
+ };
+ 
+ static const char * const POWER_SUPPLY_TECHNOLOGY_TEXT[] = {
+diff --git a/drivers/regulator/Kconfig b/drivers/regulator/Kconfig
+index 39297f7d8177..98467ce77811 100644
+--- a/drivers/regulator/Kconfig
++++ b/drivers/regulator/Kconfig
+@@ -1322,6 +1322,15 @@ config REGULATOR_RTQ2208
+ 	  and two ldos. It features wide output voltage range from 0.4V to 2.05V
+ 	  and the capability to configure the corresponding power stages.
+ 
++config REGULATOR_S2DOS05
++	tristate "Samsung S2DOS05 display sub-PMIC regulators"
++	depends on I2C
++	select REGMAP_I2C
++	help
++	  This driver supports the touchscreen supply rails (LDO2/LDO3) of the
++	  Samsung S2DOS05 display sub-PMIC found on Exynos phones. The panel
++	  rails are intentionally not exposed.
++
+ config REGULATOR_S2MPA01
+ 	tristate "Samsung S2MPA01 voltage regulator"
+ 	depends on MFD_SEC_CORE || COMPILE_TEST
+diff --git a/drivers/regulator/Makefile b/drivers/regulator/Makefile
+index 3d5a803dce8a..cbe64f05f567 100644
+--- a/drivers/regulator/Makefile
++++ b/drivers/regulator/Makefile
+@@ -203,3 +203,4 @@ obj-$(CONFIG_REGULATOR_WM8400) += wm8400-regulator.o
+ obj-$(CONFIG_REGULATOR_WM8994) += wm8994-regulator.o
+ 
+ ccflags-$(CONFIG_REGULATOR_DEBUG) += -DDEBUG
++obj-$(CONFIG_REGULATOR_S2DOS05) += s2dos05-regulator.o
+diff --git a/drivers/soc/samsung/exynos-usi.c b/drivers/soc/samsung/exynos-usi.c
+index 114352695ac2..d132ed52f7e1 100644
+--- a/drivers/soc/samsung/exynos-usi.c
++++ b/drivers/soc/samsung/exynos-usi.c
+@@ -164,9 +164,17 @@ static int exynos_usi_configure(struct exynos_usi *usi)
+ {
+ 	int ret;
+ 
+-	ret = exynos_usi_set_sw_conf(usi, usi->mode);
+-	if (ret)
+-		return ret;
++	/*
++	 * The SW_CONF mode is only written when a sysreg is provided. On the z3s
++	 * CS35L41 amp bus the bootloader already leaves the channel in I2C mode
++	 * and its sysreg offset cannot be pinned safely, so the wrapper is used
++	 * only for the USI_CON reset (exynos_usi_enable below).
++	 */
++	if (usi->sysreg) {
++		ret = exynos_usi_set_sw_conf(usi, usi->mode);
++		if (ret)
++			return ret;
++	}
+ 
+ 	if (usi->data->ver == USI_VER2)
+ 		return exynos_usi_enable(usi);
+@@ -187,13 +195,22 @@ static int exynos_usi_parse_dt(struct device_node *np, struct exynos_usi *usi)
+ 	usi->mode = mode;
+ 
+ 	usi->sysreg = syscon_regmap_lookup_by_phandle(np, "samsung,sysreg");
+-	if (IS_ERR(usi->sysreg))
+-		return PTR_ERR(usi->sysreg);
++	if (IS_ERR(usi->sysreg)) {
++		/* samsung,sysreg is optional: without it the wrapper only performs
++		 * the USI_CON reset and leaves the bootloader's SW_CONF mode. */
++		if (usi->sysreg == ERR_PTR(-ENODEV)) {
++			usi->sysreg = NULL;
++		} else {
++			return PTR_ERR(usi->sysreg);
++		}
++	}
+ 
+-	ret = of_property_read_u32_index(np, "samsung,sysreg", 1,
+-					 &usi->sw_conf);
+-	if (ret)
+-		return ret;
++	if (usi->sysreg) {
++		ret = of_property_read_u32_index(np, "samsung,sysreg", 1,
++						 &usi->sw_conf);
++		if (ret)
++			return ret;
++	}
+ 
+ 	usi->clkreq_on = of_property_read_bool(np, "samsung,clkreq-on");
+ 
+diff --git a/drivers/ufs/host/ufs-exynos.c b/drivers/ufs/host/ufs-exynos.c
+index 5867e6338562..9c5d4e6ded94 100644
+--- a/drivers/ufs/host/ufs-exynos.c
++++ b/drivers/ufs/host/ufs-exynos.c
+@@ -1994,6 +1994,98 @@ static struct exynos_ufs_uic_attr exynos7_uic_attr = {
+ 	.pa_dbg_opt_suite1_off		= PA_DBG_OPTION_SUITE,
+ };
+ 
++/*
++ * exynos990 (embedded UFS) writes PA_DBG_CLK_PERIOD (0x9514) via a UNIPRO
++ * register write, not a DME command (downstream ufs-cal-9830.c UNIPRO_DBG_PRD
++ * HOST_EMBD path). Zeroing pa_dbg_clk_period_off makes exynos_ufs_config_unipro()
++ * skip the DME_SET the 990 rejects; the register write is done in pre_link.
++ */
++static struct exynos_ufs_uic_attr exynos990_uic_attr = {
++	.tx_trailingclks		= 0x10,
++	.tx_dif_p_nsec			= 3000000,
++	.tx_dif_n_nsec			= 1000000,
++	.tx_high_z_cnt_nsec		= 20000,
++	.tx_base_unit_nsec		= 100000,
++	.tx_gran_unit_nsec		= 4000,
++	.tx_sleep_cnt			= 1000,
++	.tx_min_activatetime		= 0xa,
++	.rx_filler_enable		= 0x2,
++	.rx_dif_p_nsec			= 1000000,
++	.rx_hibern8_wait_nsec		= 4000000,
++	.rx_base_unit_nsec		= 100000,
++	.rx_gran_unit_nsec		= 4000,
++	.rx_sleep_cnt			= 1280,
++	.rx_stall_cnt			= 320,
++	.rx_hs_g1_sync_len_cap		= SYNC_LEN_COARSE(0xf),
++	.rx_hs_g2_sync_len_cap		= SYNC_LEN_COARSE(0xf),
++	.rx_hs_g3_sync_len_cap		= SYNC_LEN_COARSE(0xf),
++	.rx_hs_g1_prep_sync_len_cap	= PREP_LEN(0xf),
++	.rx_hs_g2_prep_sync_len_cap	= PREP_LEN(0xf),
++	.rx_hs_g3_prep_sync_len_cap	= PREP_LEN(0xf),
++	.pa_dbg_clk_period_off		= 0,	/* via unipro reg, not DME */
++	.pa_dbg_opt_suite1_val		= 0x30103,
++	.pa_dbg_opt_suite1_off		= PA_DBG_OPTION_SUITE,
++};
++
++static int exynos990_ufs_pre_link(struct exynos_ufs *ufs)
++{
++	struct ufs_hba *hba = ufs->hba;
++	int i;
++	u32 tx_line_reset_period, rx_line_reset_period;
++
++	dev_info(hba->dev, "DBG pre_link mclk=%lu clkstop=0x%x misc=0x%x gpio=0x%x\n",
++		 ufs->mclk_rate, hci_readl(ufs, HCI_CLKSTOP_CTRL),
++		 hci_readl(ufs, HCI_MISC), hci_readl(ufs, HCI_GPIO_OUT));
++
++	rx_line_reset_period = (RX_LINE_RESET_TIME * ufs->mclk_rate)
++				/ NSEC_PER_MSEC;
++	tx_line_reset_period = (TX_LINE_RESET_TIME * ufs->mclk_rate)
++				/ NSEC_PER_MSEC;
++
++	ufshcd_dme_set(hba, UIC_ARG_MIB(0x200), 0x40);
++	for_each_ufs_rx_lane(ufs, i) {
++		ufshcd_dme_set(hba, UIC_ARG_MIB_SEL(VND_RX_CLK_PRD, i),
++			       DIV_ROUND_CLOSEST(NSEC_PER_SEC, ufs->mclk_rate));
++		ufshcd_dme_set(hba, UIC_ARG_MIB_SEL(VND_RX_CLK_PRD_EN, i), 0x0);
++
++		ufshcd_dme_set(hba, UIC_ARG_MIB_SEL(VND_RX_LINERESET_VALUE2, i),
++			       (rx_line_reset_period >> 16) & 0xFF);
++		ufshcd_dme_set(hba, UIC_ARG_MIB_SEL(VND_RX_LINERESET_VALUE1, i),
++			       (rx_line_reset_period >> 8) & 0xFF);
++		ufshcd_dme_set(hba, UIC_ARG_MIB_SEL(VND_RX_LINERESET_VALUE0, i),
++			       (rx_line_reset_period) & 0xFF);
++
++		ufshcd_dme_set(hba, UIC_ARG_MIB_SEL(0x2f, i), 0x79);
++		ufshcd_dme_set(hba, UIC_ARG_MIB_SEL(0x84, i), 0x1);
++		ufshcd_dme_set(hba, UIC_ARG_MIB_SEL(0x25, i), 0xf6);
++	}
++
++	for_each_ufs_tx_lane(ufs, i) {
++		ufshcd_dme_set(hba, UIC_ARG_MIB_SEL(VND_TX_CLK_PRD, i),
++			       DIV_ROUND_CLOSEST(NSEC_PER_SEC, ufs->mclk_rate));
++		ufshcd_dme_set(hba, UIC_ARG_MIB_SEL(VND_TX_CLK_PRD_EN, i), 0x02);
++
++		ufshcd_dme_set(hba, UIC_ARG_MIB_SEL(VND_TX_LINERESET_PVALUE2, i),
++			       (tx_line_reset_period >> 16) & 0xFF);
++		ufshcd_dme_set(hba, UIC_ARG_MIB_SEL(VND_TX_LINERESET_PVALUE1, i),
++			       (tx_line_reset_period >> 8) & 0xFF);
++		ufshcd_dme_set(hba, UIC_ARG_MIB_SEL(VND_TX_LINERESET_PVALUE0, i),
++			       (tx_line_reset_period) & 0xFF);
++		ufshcd_dme_set(hba, UIC_ARG_MIB_SEL(0x7F, i), 0x00);
++		ufshcd_dme_set(hba, UIC_ARG_MIB_SEL(0x04, i), 0x1);
++	}
++
++	ufshcd_dme_set(hba, UIC_ARG_MIB(0x200), 0x0);
++	ufshcd_dme_set(hba, UIC_ARG_MIB(PA_LOCAL_TX_LCC_ENABLE), 0x0);
++	ufshcd_dme_set(hba, UIC_ARG_MIB(N_DEVICEID), 0x0);
++	ufshcd_dme_set(hba, UIC_ARG_MIB(N_DEVICEID_VALID), 0x1);
++	ufshcd_dme_set(hba, UIC_ARG_MIB(T_PEERDEVICEID), 0x1);
++	ufshcd_dme_set(hba, UIC_ARG_MIB(T_CONNECTIONSTATE), CPORT_CONNECTED);
++	unipro_writel(ufs, get_mclk_period_unipro_18(ufs), COMP_CLK_PERIOD);
++
++	return 0;
++}
++
+ static const struct exynos_ufs_drv_data exynosauto_ufs_drvs = {
+ 	.uic_attr		= &exynos7_uic_attr,
+ 	.quirks			= UFSHCD_QUIRK_PRDT_BYTE_GRAN |
+@@ -2010,6 +2102,20 @@ static const struct exynos_ufs_drv_data exynosauto_ufs_drvs = {
+ 	.post_pwr_change	= exynosauto_ufs_post_pwr_change,
+ };
+ 
++static const struct exynos_ufs_drv_data exynos990_ufs_drvs = {
++	.uic_attr		= &exynos990_uic_attr,
++	.quirks			= UFSHCD_QUIRK_PRDT_BYTE_GRAN |
++				  UFSHCI_QUIRK_SKIP_RESET_INTR_AGGR |
++				  UFSHCD_QUIRK_BROKEN_OCS_FATAL_ERROR |
++				  UFSHCD_QUIRK_SKIP_DEF_UNIPRO_TIMEOUT_SETTING,
++	.opts			= EXYNOS_UFS_OPT_BROKEN_AUTO_CLK_CTRL |
++				  EXYNOS_UFS_OPT_UFSPR_SECURE |
++				  EXYNOS_UFS_OPT_SKIP_CONFIG_PHY_ATTR |
++				  EXYNOS_UFS_OPT_TIMER_TICK_SELECT,
++	.drv_init		= exynosauto_ufs_drv_init,
++	.pre_link		= exynos990_ufs_pre_link,
++};
++
+ static const struct exynos_ufs_drv_data exynosauto_ufs_vh_drvs = {
+ 	.vops			= &ufs_hba_exynosauto_vh_ops,
+ 	.quirks			= UFSHCD_QUIRK_PRDT_BYTE_GRAN |
+@@ -2139,6 +2245,8 @@ static const struct of_device_id exynos_ufs_of_match[] = {
+ 	  .data	      = &exynos_ufs_drvs },
+ 	{ .compatible = "samsung,exynosautov9-ufs",
+ 	  .data	      = &exynosauto_ufs_drvs },
++	{ .compatible = "samsung,exynos990-ufs",
++	  .data	      = &exynos990_ufs_drvs },
+ 	{ .compatible = "samsung,exynosautov9-ufs-vh",
+ 	  .data	      = &exynosauto_ufs_vh_drvs },
+ 	{ .compatible = "tesla,fsd-ufs",
+diff --git a/include/dt-bindings/clock/exynos990.h b/include/dt-bindings/clock/exynos990.h
+index 3ba7e6a32960..d534f273f485 100644
+--- a/include/dt-bindings/clock/exynos990.h
++++ b/include/dt-bindings/clock/exynos990.h
+@@ -227,4 +227,24 @@
+ #define CLK_GOUT_HSI0_CMU 21
+ #define CLK_GOUT_HSI0_XIU_ACLK 22
+ 
++/* CMU_AUD (id 0 is reserved - samsung_clk_add_lookup skips id 0) */
++#define CLK_FOUT_AUD0_PLL 1
++#define CLK_FOUT_AUD1_PLL 2
++#define CLK_MOUT_AUD_CPU_USER 3
++#define CLK_MOUT_AUD_CPU 4
++#define CLK_MOUT_AUD_UAIF3 5
++#define CLK_MOUT_AUD_CNT 6
++#define CLK_DOUT_AUD_PLL 7
++#define CLK_DOUT_AUD_AUDIF 8
++#define CLK_DOUT_AUD_BUS 9
++#define CLK_DOUT_AUD_BUSP 10
++#define CLK_DOUT_AUD_CNT 11
++#define CLK_DOUT_AUD_UAIF3 12
++#define CLK_GOUT_AUD_ABOX_ACLK 13
++#define CLK_GOUT_AUD_ABOX_BCLK_CNT 14
++#define CLK_GOUT_AUD_ABOX_BCLK_UAIF3 15
++#define CLK_GOUT_AUD_SYSREG_PCLK 16
++#define CLK_GOUT_AUD_SMMU_S1 17
++#define CLK_GOUT_AUD_CMU_PCLK 18
++
+ #endif
+diff --git a/include/linux/power_supply.h b/include/linux/power_supply.h
+index b98106e1a90f..2b25ec0f3c0d 100644
+--- a/include/linux/power_supply.h
++++ b/include/linux/power_supply.h
+@@ -68,6 +68,7 @@ enum {
+ 	POWER_SUPPLY_HEALTH_COOL,
+ 	POWER_SUPPLY_HEALTH_HOT,
+ 	POWER_SUPPLY_HEALTH_NO_BATTERY,
++	POWER_SUPPLY_HEALTH_UNDERVOLTAGE,
+ };
+ 
+ enum {
+diff --git a/sound/soc/codecs/cs35l41.c b/sound/soc/codecs/cs35l41.c
+index 07a5cab35fe1..dfdf4c8e9d61 100644
+--- a/sound/soc/codecs/cs35l41.c
++++ b/sound/soc/codecs/cs35l41.c
+@@ -1288,12 +1288,20 @@ int cs35l41_probe(struct cs35l41_private *cs35l41, const struct cs35l41_hw_cfg *
+ 		regmap_update_bits(cs35l41->regmap, CS35L41_IRQ1_MASK3, CS35L41_INT3_PLL_LOCK_MASK,
+ 				   0 << CS35L41_INT3_PLL_LOCK_SHIFT);
+ 
+-	ret = devm_request_threaded_irq(cs35l41->dev, cs35l41->irq, NULL, cs35l41_irq,
+-					IRQF_ONESHOT | IRQF_SHARED | irq_pol,
+-					"cs35l41", cs35l41);
+-	if (ret != 0) {
+-		dev_err_probe(cs35l41->dev, ret, "Failed to request IRQ\n");
+-		goto err;
++	/* z3s: the amp INT is on gpm24, whose irq domain is not up in mainline,
++	 * so the DT omits interrupts and the IRQ is optional here. Without it the
++	 * amp still plays; it just loses async error/status reporting. */
++	if (cs35l41->irq > 0) {
++		ret = devm_request_threaded_irq(cs35l41->dev, cs35l41->irq, NULL,
++						cs35l41_irq,
++						IRQF_ONESHOT | IRQF_SHARED | irq_pol,
++						"cs35l41", cs35l41);
++		if (ret != 0) {
++			dev_err_probe(cs35l41->dev, ret, "Failed to request IRQ\n");
++			goto err;
++		}
++	} else {
++		dev_info(cs35l41->dev, "no IRQ wired; running without interrupt\n");
+ 	}
+ 
+ 	ret = cs35l41_set_pdata(cs35l41);
+@@ -1420,7 +1428,8 @@ static int cs35l41_sys_suspend(struct device *dev)
+ 	struct cs35l41_private *cs35l41 = dev_get_drvdata(dev);
+ 
+ 	dev_dbg(cs35l41->dev, "System suspend, disabling IRQ\n");
+-	disable_irq(cs35l41->irq);
++	if (cs35l41->irq > 0)
++		disable_irq(cs35l41->irq);
+ 
+ 	return 0;
+ }
+@@ -1430,7 +1439,8 @@ static int cs35l41_sys_suspend_noirq(struct device *dev)
+ 	struct cs35l41_private *cs35l41 = dev_get_drvdata(dev);
+ 
+ 	dev_dbg(cs35l41->dev, "Late system suspend, reenabling IRQ\n");
+-	enable_irq(cs35l41->irq);
++	if (cs35l41->irq > 0)
++		enable_irq(cs35l41->irq);
+ 
+ 	return 0;
+ }
+@@ -1440,7 +1450,8 @@ static int cs35l41_sys_resume_noirq(struct device *dev)
+ 	struct cs35l41_private *cs35l41 = dev_get_drvdata(dev);
+ 
+ 	dev_dbg(cs35l41->dev, "Early system resume, disabling IRQ\n");
+-	disable_irq(cs35l41->irq);
++	if (cs35l41->irq > 0)
++		disable_irq(cs35l41->irq);
+ 
+ 	return 0;
+ }
+@@ -1450,7 +1461,8 @@ static int cs35l41_sys_resume(struct device *dev)
+ 	struct cs35l41_private *cs35l41 = dev_get_drvdata(dev);
+ 
+ 	dev_dbg(cs35l41->dev, "System resume, reenabling IRQ\n");
+-	enable_irq(cs35l41->irq);
++	if (cs35l41->irq > 0)
++		enable_irq(cs35l41->irq);
+ 
+ 	return 0;
+ }

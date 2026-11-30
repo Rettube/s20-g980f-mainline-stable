@@ -1,0 +1,5 @@
+# Патчи для ядра кладутся сюда (0001-*.patch и т.д.)
+# Источники:
+# - Bentlybro/z3s-mainline-linux/kernel/patches/linux990-working-tree.patch
+# - bshbsh404/galaxy-s20fe-mainline-linux/kernel/patches/
+# Патчи не входят в репозиторий автоматически — добавьте вручную перед сборкой.

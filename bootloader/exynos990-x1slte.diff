@@ -1,0 +1,26 @@
+---
+u-boot/exynos990/Kconfig
++++ u-boot/exynos990/Kconfig
+@@ -1 +1,6 @@
+ config EXYNOS990
++	bool "Samsung Exynos 990 U-Boot support"
++	default y
++	select COMMAND_CORE
++	select CPU_EARLY_INIT_F
++	select DM_GPIO
++	select DM_NET
++	select DM_SERIAL
+ config TPL
+---
+bootcmd=samsung_s20_4g=run load_dtb; bootz ${load_addr} - ${fdt_addr}
+---
+- dts/exynos990-x1slte.dts
++++ dts/exynos990-x1slte.dts
+@@ -1,4 +1,5 @@
+-/dts-v1/;
+/+// board: Samsung SM-G980F x1slte
++// bootchain: lk3rd/uniLoader -> mainline Linux
+ / {
+	model = "Samsung Galaxy S20 4G (SM-G980F)";
+	compatible = "samsung,x1slte", "samsung,exynos990";
+---

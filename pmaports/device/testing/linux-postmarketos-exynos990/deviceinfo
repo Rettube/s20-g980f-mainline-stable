@@ -1,0 +1,6 @@
+# Kernel deviceinfo for linux-postmarketos-exynos990
+# Shared by all Exynos 990 devices; per-device overrides live in device-samsung-*/
+
+deviceinfo_kernel_cmdline="console=tty0 root=/dev/sda32 rootwait ro s3cfb.bootloaderfb=0xf1000000 loglevel=4"
+deviceinfo_dtb="exynos990-x1slte.dtb"
+deviceinfo_append_dtb="false"
