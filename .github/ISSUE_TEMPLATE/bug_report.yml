@@ -1,5 +1,5 @@
 name: Bug Report
-description: File a bug report for the s20-g980f-mainline port
+description: File a bug report for the s20-g980f-linuxbuild port
 title: "[Bug] "
 labels: ["bug"]
 body:

@@ -1,4 +1,4 @@
-# Contributing to s20-g980f-mainline
+# Contributing to s20-g980f-linuxbuild
 
 Thank you for wanting to contribute to the Samsung Galaxy S20 4G (SM-G980F, x1slte) mainline Linux port!
 

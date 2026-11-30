@@ -19,11 +19,11 @@ JOBS="${JOBS:-$(nproc)}"
 ARCH="arm64"
 DTS_DIR="arch/arm64/boot/dts/exynos"
 
-echo "==> [1/6] Preparing kernel base..."
+echo "==> [1/6] Preparing kernel base ($KERNEL_REF)..."
 mkdir -p "$(dirname "$KERNEL_DIR")"
 if [ ! -f "$KERNEL_DIR/Makefile" ]; then
     rm -rf "$KERNEL_DIR"
-    git clone --depth=1 "$KERNEL_REPO" "$KERNEL_DIR"
+    git clone --depth=1 --branch "$KERNEL_REF" "$KERNEL_REPO" "$KERNEL_DIR"
 else
     echo "    $KERNEL_DIR already present."
 fi
@@ -70,10 +70,19 @@ make ARCH=$ARCH CROSS_COMPILE="$CROSS_COMPILE" defconfig >/dev/null
 cat "$PORT_DIR/config/linux990-x1slte.config" >> .config
 make ARCH=$ARCH CROSS_COMPILE="$CROSS_COMPILE" olddefconfig
 
-echo "==> [5/6] Building Image + dtbs + modules (-j$JOBS)..."
+echo "==> [5/6] Building Image + dtbs (-j$JOBS)..."
 make ARCH=$ARCH CROSS_COMPILE="$CROSS_COMPILE" \
      KBUILD_BUILD_VERSION="1-Nura" \
-     Image dtbs modules -j"$JOBS"
+     Image dtbs -j"$JOBS"
+
+# Modules are optional: some external/downstream modules can fail to build on
+# a cross host. Set MODULES=1 to build them too.
+if [ "${MODULES:-0}" = "1" ]; then
+    echo "==> [5b/6] Building modules (-j$JOBS)..."
+    make ARCH=$ARCH CROSS_COMPILE="$CROSS_COMPILE" \
+         KBUILD_BUILD_VERSION="1-Nura" \
+         modules -j"$JOBS"
+fi
 
 echo "==> [6/6] Build complete."
 echo "    Image:    arch/arm64/boot/Image"

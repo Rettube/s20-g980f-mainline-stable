@@ -1,45 +1,61 @@
-lk3rd - A (3rd stage?!) bootloader for Exynos 990 devices.
+![lk3rd](https://github.com/user-attachments/assets/32f57e56-811c-4590-a7f4-27b40d057dcb)
 
-About this repository:
----------------------
-This directory contains reference files from the lk3rd project
-(exynos990-mainline/lk3rd) for the Samsung Galaxy S20 4G (SM-G980F, x1slte) mainline Linux port.
+# lk3rd - A (3rd stage?!) bootloader for Exynos 990 devices.
+And it gets even better...
 
-lk3rd is a testing bootloader for Exynos SoCs that based on Linaro's source
-code for their Exynos 850 board, which contained code for Exynos 990 as well.
+## NOTICE
+This bootloader is no longer actively being developed as Igor and I (halal-beef) no longer have devices nor the motivation to develop this further.
 
-Bootchain for our port:
------------------------
-S-Boot -> S-LK -> lk3rd/uniLoader -> mainline Linux
+## What?!
+It's a lot of things.
+* a bootloader (duh?)
+* a hardware testing playground
+* a fastboot interface
+* a learning experience :)
 
-lk3rd relocates itself, sets up Peripherals, DECON, USB and UFS, but doesn't use
-the display, instead using the framebuffer. Fastboot text appears when launched,
-ready to take commands from the user.
+## Let me install it!
+Sure, check the release tab and follow the instructions. Be careful when using the bootloader though, we are not responsible for your actions when you use the bootloader, if you brick cause of it, it is not our fault.
 
-Key features that work:
-- Booting
-- Display (with DECON)
-- UFS
-- USB
+## What devices does it run on?
+* the canvas family
+* the hubble family
+* r8s, has no family
 
-Reference from the original lk3rd project:
-- Based on Linaro's Exynos 850 board source with Exynos 990 code
-- Boards supported include: x1s, z3s, r8s, c1s, and others
-- UFS, USB, and display initialization works
+## What is this commit history?!
+We based lk3rd off of Linaro's source code for their Exynos 850 board, which contained code for Exynos 990 as well. Thus, the commit history is a mix of Linaro/Samsung/upstream.
 
-Our port setup:
----------------
-We use tools/build-image.sh (mkbootimg v2) to create boot images that lk3rd
-understands. The flashing is done via Heimdall in Download mode.
+## What works?
+Booting, display (with DECON), UFS and USB. Regulators seem to initialize, and the device is charging.
 
-See also:
-- tools/build-image.sh - packs boot images for lk3rd
-- tools/flash-z3s-style.sh - Heimdall flash script
-- dts/exynos990-x1slte.dts - Device tree source
-- config/linux990-x1slte.config - Kernel config fragment
+## Boot Sequence
+You may be wondering, how the hell are you booting this? We can't replace our bootloaders!
+Well, you're right, but we dont replace our bootloaders ;).
+This flowchart of what happens will show you how we actually boot lk3rd.
 
-License:
---------
-See LICENSE file in this directory (MIT license, original lk3rd also uses MIT).
+```mermaid
+flowchart LR
+    A["Pre S-LK<br> (BootROM, BL1, BL2, etc)"] --> B["S-LK"]
+    B --> C["Initialise Peripherals, Display and UFS"]
+    C --> D["Boot from boot partition, which has had a boot image with a payload as kernel (lk3rd)"]
+    D --> E["lk3rd relocates itself, sets up Peripherals, DECON, USB and UFS, but doesn't use the display, instead using the framebuffer"]
+    E --> F["Framebuffer is cleared once again, logs and then the fastboot text appears, when fastboot is launched, ready to take commands from the user"]
+```
 
-Original lk3rd repository: https://github.com/exynos990-mainline/lk3rd
+## Credits
+
+- [Samsung](https://samsung.com) ```Making the bootloader```
+- [Linaro](https://www.linaro.org/) ```Specifically the 96Boards group, thanks to them we had a base bootloader from Samsung to modify```
+- [BotchedRPR](https://github.com/BotchedRPR) ```Did loads of work, rewrote the entire PIT library so we had UFS up and got the bootloader to initially boot```
+- [halal-beef](https://github.com/halal-beef) ```Did initial efforts and boot attempts on the bootloader, got android booting, fixed bugs and major contributor```
+- [ExtremeXT](https://github.com/ExtremeXT) ```Gave us info on ECT (Exynos Characteristics Table), which helped us boot android```
+- [Luphaestus](https://github.com/Luphaestus) ```Redesigned the bootloader interface and did a huge build system revamp```
+- [Robotix22](https://github.com/Robotix22) ```Helped loads in DRAM Identification```
+
+## TODO
+
+- [x] Get UFS Fully up
+- [x] Position independent code
+- [x] Booting Android
+- [x] Implement fastboot boot
+
+Cheers from the Exynos990-Mainline team!

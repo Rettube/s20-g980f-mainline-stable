@@ -42,12 +42,12 @@ sudo apt-get install -y \
 ## 2. Repository Cloning and Preparation
 
 ```bash
-git clone https://github.com/Rettube/s20-g980f-mainline.git
-cd s20-g980f-mainline
+git clone https://github.com/Rettube/s20-g980f-mainline-stable.git
+cd s20-g980f-mainline-stable
 ```
 
 The repository contains:
-- `kernel/linux990/` — Exynos 990 mainline kernel source (6.14-rc2)
+- `kernel/linux990/` — clone of stable v7.3.6 kernel (created by the script, not tracked in git)
 - `dts/exynos990-x1slte.dts` — Device Tree Source
 - `config/linux990-x1slte.config` — kernel config fragment
 - `kernel/patches/` — patch set (UFS quirk, ACPM/S2MPS19, Panfrost G77, simpledrm, dwc3)
@@ -67,11 +67,11 @@ chmod +x kernel/build.sh
 ```
 
 What `kernel/build.sh` does:
-1. Clones `exynos990-mainline/linux` (base — mainline ≥ 6.14 with upstream x1slte DTS)
-2. Applies patches from `kernel/patches/` (UFS quirk, ACPM/S2MPS19, Panfrost G77, simpledrm, dwc3)
-3. Copies `dts/exynos990-x1slte.dts` into the source tree
+1. Clones stable `v7.3.6` from `kernel.org` (override with `KERNEL_REF=...`)
+2. Applies patches from `kernel/patches/` only if they pass `git apply --check`
+3. Uses the upstream `exynos990-x1slte.dts` (complete in v7.3.6); `dts/` is a fallback
 4. Applies config fragment from `config/linux990-x1slte.config`
-5. Builds `Image`, `dtbs`, `modules`
+5. Builds `Image` + `dtbs`; modules with `MODULES=1`
 
 ### 3.2 Manual Configuration (if needed)
 ```bash
@@ -93,8 +93,9 @@ make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- menuconfig
 # Build Image + dtbs (faster, without modules)
 make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j$(nproc) Image dtbs
 
-# Or via script (includes modules):
-./kernel/build.sh
+# Or via script (modules optional):
+./kernel/build.sh            # Image + dtbs
+MODULES=1 ./kernel/build.sh  # Image + dtbs + modules
 ```
 
 ### 3.4 DTB Verification
@@ -111,9 +112,9 @@ grep -q "Samsung Galaxy S20" /tmp/x1slte.check.dts && echo "DTB: OK" || echo "DT
 ```bash
 chmod +x tools/build-image.sh
 
-# Syntax: build-image.sh Image.gz DTB initramfs output.img
+# Syntax: build-image.sh Image DTB initramfs output.img
 ./tools/build-image.sh \
-  kernel/linux990/arch/arm64/boot/Image.gz \
+  kernel/linux990/arch/arm64/boot/Image \
   kernel/linux990/arch/arm64/boot/dts/exynos/exynos990-x1slte.dtb \
   initramfs.img \
   boot-x1slte.img
@@ -123,7 +124,7 @@ chmod +x tools/build-image.sh
 
 ### `tools/build-image.sh` Content
 - Uses `mkbootimg v2` to create the container
-- Image contains: Kernel (Image.gz) + DTB + ramdisk (initramfs)
+- Image contains: Kernel (Image) + DTB + ramdisk (initramfs)
 - Format compatible with lk3rd/uniLoader
 
 ---
@@ -251,5 +252,5 @@ pmbootstrap flasher flash_rootfs
 - [ ] Full user data backup made
 - [ ] Heimdall installed and recognized in Download mode
 - [ ] Device firmware number checked (5th-from-last digit ≤ 9 for custom loaders)
-- [ ] Repository `s20-g980f-mainline` cloned
+- [ ] Repository `s20-g980f-linuxbuild` cloned
 - [ ] `boot`, `dtbo`, `vbmeta` dumps from device (just in case)

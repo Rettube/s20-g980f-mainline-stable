@@ -42,12 +42,12 @@ sudo apt-get install -y \
 ## 2. Клонирование и подготовка репозитория
 
 ```bash
-git clone https://github.com/Rettube/s20-g980f-mainline.git
-cd s20-g980f-mainline
+git clone https://github.com/Rettube/s20-g980f-mainline-stable.git
+cd s20-g980f-mainline-stable
 ```
 
 Репозиторий содержит:
-- `kernel/linux990/` — исходный код Exynos 990 mainline (6.14-rc2)
+- `kernel/linux990/` — клон ядра stable v7.3.6 (создаётся скриптом, в git не хранится)
 - `dts/exynos990-x1slte.dts` — Device Tree Source
 - `config/linux990-x1slte.config` — фрагмент конфигурации ядра
 - `kernel/patches/` — набор патчей (UFS, ACPM, Panfrost G77)
@@ -67,11 +67,11 @@ chmod +x kernel/build.sh
 ```
 
 Что делает скрипт `kernel/build.sh`:
-1. Клонирует `exynos990-mainline/linux` (основа — mainline ≥ 6.14 с апстримным x1slte DTS)
-2. Накладывает патчи из `kernel/patches/` (UFS quirk, ACPM/S2MPS19, Panfrost G77, simpledrm, dwc3)
-3. Копирует `dts/exynos990-x1slte.dts` в дерево исходного кода
+1. Клонирует стабильное ядро `v7.3.6` с `kernel.org` (переопределяется `KERNEL_REF=...`)
+2. Накладывает патчи из `kernel/patches/` — только если они применяются чисто (`git apply --check`)
+3. Использует апстримный `exynos990-x1slte.dts` (в v7.3.6 он полный); `dts/` — резервный вариант
 4. Применяет фрагмент конфига из `config/linux990-x1slte.config`
-5. Собирает `Image`, `dtbs`, `modules`
+5. Собирает `Image` + `dtbs`; модули — опционально (`MODULES=1`)
 
 ### 3.2 Ручная сборка (если нужно)
 ```bash
@@ -93,8 +93,9 @@ make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- menuconfig
 # Собрать Image + dtbs (без modules, быстрее)
 make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j$(nproc) Image dtbs
 
-# Или через скрипт (включает modules):
-./kernel/build.sh
+# Или через скрипт (модули опционально):
+./kernel/build.sh            # Image + dtbs
+MODULES=1 ./kernel/build.sh  # Image + dtbs + modules
 ```
 
 ### 3.4 Проверка DTB
@@ -113,7 +114,7 @@ chmod +x tools/build-image.sh
 
 # Синтаксис: build-image.sh Image DTB initramfs output.img
 ./tools/build-image.sh \
-  kernel/linux990/arch/arm64/boot/Image.gz \
+  kernel/linux990/arch/arm64/boot/Image \
   kernel/linux990/arch/arm64/boot/dts/exynos/exynos990-x1slte.dtb \
   initramfs.img \
   boot-x1slte.img
@@ -238,7 +239,7 @@ pmbootstrap flasher flash_rootfs
 ## 8. Где взять help
 
 - **Документация**: `docs/BUILD.md`, `docs/FLASH.md`, `docs/HARDWARE.md`, `docs/PLAN.md`
-- **CI/build logs**: `.github/workflows/build.yml` запускается на каждой пуше
+- **CI/build logs**: `.github/workflows/ci.yml` — быстрые проверки на каждый push; полная сборка ядра — вручную (`build.yml`, workflow_dispatch)
 - **Issue tracker**: `.github/ISSUE_TEMPLATE/hardware_dump.yml` — для Submission дампов с устройства
 - **IRC/Telegram**: сообщество mainline Linux Exynos портов
 
@@ -251,5 +252,5 @@ pmbootstrap flasher flash_rootfs
 - [ ] Сделан полный бэкап пользовательских данных
 - [ ] Heimdall установлен и распознан устройство в Download mode
 - [ ] Номер сборки устройства проверен (5-й символ с конца ≤ 9 для прошивки кастомных загрузчиков)
-- [ ] Репозиторий `s20-g980f-mainline` клонирован
+- [ ] Репозиторий `s20-g980f-linuxbuild` клонирован
 - [ ] Дампы `boot`, `dtbo`, `vbmeta` сняты с устройства (на всякий случай)
