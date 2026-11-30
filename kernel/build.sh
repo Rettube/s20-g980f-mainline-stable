@@ -19,9 +19,12 @@ JOBS="${JOBS:-$(nproc)}"
 ARCH="arm64"
 DTS_DIR="arch/arm64/boot/dts/exynos"
 
-echo "==> [1/6] Preparing kernel base ($KERNEL_REF)..."
-# If the kernel tree already exists (e.g. copied from the first port), just use it.
-# Otherwise, clone from the specified stable branch.
+echo "==> [1/6] Preparing kernel base..."
+# Kernel source is included in the repository (based on stable v7.3.6 lineage).
+# If you need to rebuild from pure upstream, run:
+#   rm -rf kernel/linux990 && git clone --depth=1 --branch v7.3.6 \
+#     https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git kernel/linux990
+# Then re-run this script.
 if [ ! -f "$KERNEL_DIR/Makefile" ]; then
     rm -rf "$KERNEL_DIR"
     git clone --depth=1 --branch "$KERNEL_REF" "$KERNEL_REPO" "$KERNEL_DIR"
